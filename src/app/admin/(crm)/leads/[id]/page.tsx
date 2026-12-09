@@ -407,6 +407,11 @@ async function LeadDetail({ params }: { params: Params }) {
               <CopyButton value={lead.email} label="e-mailul" />
             </>
           ) : null}
+          {lead.type === "quote" ? (
+            <Link href={`/admin/cotatii/noua?leadId=${lead.id}`} className={btnChip}>
+              <Truck size={14} strokeWidth={1.6} aria-hidden /> Transformă în cotație
+            </Link>
+          ) : null}
           <span className="hidden h-5 w-px bg-line sm:block" aria-hidden />
           <SpamButton leadId={lead.id} isSpam={isSpam} />
         </div>

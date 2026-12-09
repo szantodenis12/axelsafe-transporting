@@ -6,6 +6,9 @@ const localised = localisedRewrites();
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Admin uploads (CMR scans, invoices, logo) go through server actions; default limit is 1 MB.
+  // Note: Vercel caps request bodies at ~4.5 MB regardless.
+  experimental: { serverActions: { bodySizeLimit: "20mb" } },
   turbopack: {
     rules: {
       "*.css": {

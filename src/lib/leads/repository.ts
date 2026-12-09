@@ -7,6 +7,7 @@
  *
  * The CRM user store (admin_users) always uses the same driver as the leads.
  */
+import { isAdminDemo } from "@/lib/admin/demo";
 import { LeadsNotConfiguredError, type LeadRepository, type UserRepository } from "./types";
 
 if (typeof window !== "undefined") {
@@ -26,6 +27,13 @@ async function resolve(): Promise<void> {
   const url = process.env.SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   const isProd = process.env.NODE_ENV === "production";
+
+  if (isAdminDemo()) {
+    instance = null;
+    users = null;
+    status = { configured: false, driver: "none", reason: "Mod demo: cererile de pe site și conturile sunt dezactivate până la conectarea bazei de date." };
+    return;
+  }
 
   if (url && key) {
     const { SupabaseLeadRepository, SupabaseUserRepository, supabaseClient } = await import("./drivers/supabase");

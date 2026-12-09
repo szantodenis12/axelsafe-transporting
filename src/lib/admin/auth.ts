@@ -14,6 +14,7 @@ import { connection } from "next/server";
 import type { UserRole } from "@/lib/leads/schema";
 import type { Actor } from "@/lib/leads/types";
 import { getUserRepository } from "@/lib/leads/repository";
+import { sharedPassword } from "./demo";
 import { ADMIN_COOKIE, FALLBACK_SUBJECT, MIN_SECRET_LENGTH, readSessionToken, secretsMatch } from "./session";
 
 if (typeof window !== "undefined") {
@@ -61,7 +62,7 @@ export async function getAdminConfig(): Promise<AdminConfig> {
   if (!secret) missing.push("ADMIN_SESSION_SECRET");
   else if (secret.length < MIN_SECRET_LENGTH) missing.push(`ADMIN_SESSION_SECRET (min ${MIN_SECRET_LENGTH} chars)`);
   const mode = await getLoginMode();
-  if (mode === "fallback" && !process.env.ADMIN_PASSWORD?.trim()) {
+  if (mode === "fallback" && !sharedPassword()) {
     missing.push("ADMIN_PASSWORD (or create a user: pnpm admin:user)");
   }
   return missing.length ? { configured: false, missing } : { configured: true, mode };
@@ -107,7 +108,7 @@ export async function requireAdmin(nextPath?: string): Promise<CurrentUser> {
 export const actorOf = (user: CurrentUser): Actor => ({ id: user.id, name: user.name });
 
 export async function verifyFallbackPassword(input: string): Promise<boolean> {
-  const expected = process.env.ADMIN_PASSWORD?.trim();
+  const expected = sharedPassword();
   if (!expected) return false;
   return secretsMatch(input, expected);
 }
