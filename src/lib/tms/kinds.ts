@@ -342,6 +342,16 @@ export type InvoiceData = {
   awb?: string;
   efactura: EfacturaStatus;
   efacturaIndex?: string;
+  /** Data trimiterii în SPV (ISO). */
+  efacturaSentAt?: string;
+  /** Id pentru descărcarea răspunsului ANAF. */
+  efacturaDownloadId?: string;
+  /** Erorile returnate de ANAF (încărcare sau validare). */
+  efacturaErrors?: string[];
+  /** Ultimul rezultat al validării la ANAF. */
+  efacturaValidation?: { ok: boolean; messages: string[]; at: string };
+  /** Ultima verificare a statusului în SPV (ISO). */
+  efacturaCheckedAt?: string;
   stornoOf?: string; // id factura stornată
   /** Totaluri calculate la salvare (pentru liste / rapoarte rapide). */
   totals: { net: number; vat: number; total: number };
@@ -388,6 +398,8 @@ export type VendorInvoiceData = {
   category: string;
   expenseType: "direct" | "indirect";
   vehicleId?: string;
+  /** Id-ul mesajului ANAF SPV din care a fost importată. */
+  anafIndex?: string;
   issueDate: string;
   dueDate: string;
   currency: Currency;

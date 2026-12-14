@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { Ban, Copy, FileCode2, Pencil, Printer, Undo2 } from "lucide-react";
 import { DataTable, DescList, EventLog, PageHeader, Panel, StatRow, StatusBadge, type Column } from "@/components/admin/kit";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/admin/kit/client";
-import { fmtDate, fmtMoney, fmtNum } from "@/lib/tms/format";
+import { fmtDate, fmtDateTime, fmtMoney, fmtNum } from "@/lib/tms/format";
 import { EFACTURA_STATUS, INVOICE_DOC_TYPES, PAYMENT_METHODS, round2, vatOf, today, type ClientData, type InvoiceData, type InvoiceLine, type OrderData } from "@/lib/tms/kinds";
 import { tms } from "@/lib/tms/store";
 import { addInvoicePayment, cancelInvoice, deleteInvoicePayment, setAwb, setEfactura, setSentDate, stornoInvoice } from "../actions";
 import { VAT_NOTE, dueAfterSend } from "../shared";
+import { InvoiceEfacturaButtons } from "../../e-factura/panel";
 
 export const metadata: Metadata = { title: "Factură" };
 
@@ -172,6 +173,32 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </div>
 
         <div className="min-w-0 space-y-6">
+          {!isProforma && !cancelled ? (
+            <Panel title="e-Factura (ANAF SPV)" bodyClassName="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge kind="efactura" status={d.efactura} />
+                {d.efacturaIndex ? <span className="tabular text-[0.8125rem] text-ink-3">index {d.efacturaIndex}</span> : null}
+              </div>
+              {d.efacturaSentAt ? <p className="text-[0.8125rem] text-ink-3">Trimisă în SPV: {fmtDateTime(d.efacturaSentAt)}{d.efacturaCheckedAt ? ` · verificată: ${fmtDateTime(d.efacturaCheckedAt)}` : ""}</p> : null}
+              {d.efacturaErrors?.length ? (
+                <div className="rounded-xl border px-3 py-2 text-[0.8125rem]" style={{ background: "var(--tone-red-bg)", color: "var(--tone-red-fg)", borderColor: "color-mix(in srgb, var(--tone-red-solid) 30%, transparent)" }}>
+                  <p className="font-medium">Erori ANAF</p>
+                  <ul className="mt-1 list-disc pl-4">{d.efacturaErrors.map((m, i) => <li key={i}>{m}</li>)}</ul>
+                </div>
+              ) : null}
+              {d.efacturaValidation ? (
+                d.efacturaValidation.ok ? (
+                  <p className="text-[0.8125rem]" style={{ color: "var(--tone-green-fg)" }}>Validă la ANAF ({fmtDateTime(d.efacturaValidation.at)}).</p>
+                ) : (
+                  <div className="rounded-xl border px-3 py-2 text-[0.8125rem]" style={{ background: "var(--tone-amber-bg)", color: "var(--tone-amber-fg)", borderColor: "color-mix(in srgb, var(--tone-amber-solid) 30%, transparent)" }}>
+                    <p className="font-medium">Validare ANAF: probleme găsite ({fmtDateTime(d.efacturaValidation.at)})</p>
+                    <ul className="mt-1 list-disc pl-4">{d.efacturaValidation.messages.map((m, i) => <li key={i}>{m}</li>)}</ul>
+                  </div>
+                )
+              ) : null}
+              <InvoiceEfacturaButtons id={id} d={d} showXml={false} />
+            </Panel>
+          ) : null}
           <Panel title="Operațiuni" bodyClassName="space-y-3">
             {!cancelled && !isProforma && remaining > 0.005 ? (
               <Op title="Încasează factura" open>
@@ -239,7 +266,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                     <label className="a-field-label" htmlFor="efacturaIndex">Index încărcare ANAF</label>
                     <input id="efacturaIndex" name="efacturaIndex" defaultValue={d.efacturaIndex} className="a-input" />
                   </div>
-                  <p className="a-field-hint">Deocamdată se schimbă manual: descarci XML-ul, îl încarci în SPV și marchezi aici „Trimisă”.</p>
+                  <p className="a-field-hint">Se schimbă automat când trimiți din panoul e-Factura. Folosește asta doar dacă ai încărcat factura manual în SPV.</p>
                   <div className="flex justify-end"><SubmitButton>Salvează</SubmitButton></div>
                 </ActionForm>
               </Op>
