@@ -76,7 +76,7 @@ export const CHECK_LABEL_RO: Record<CarrierCheckKey, string> = {
   companyActive: "Firmă activă, fără insolvență",
 };
 
-export const ROLE_LABEL: Record<UserRole, string> = { admin: "Administrator", dispatcher: "Dispecer" };
+export const ROLE_LABEL: Record<UserRole, string> = { admin: "Administrator", dispatcher: "Dispecer", accounting: "Contabilitate" };
 
 /* ───────────────────────── Time (Europe/Bucharest) ───────────────────────── */
 

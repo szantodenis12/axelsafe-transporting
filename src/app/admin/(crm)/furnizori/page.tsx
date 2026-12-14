@@ -50,7 +50,7 @@ export default async function VendorsPage({ searchParams }: { searchParams: SP }
       <PageHeader
         title="Furnizori"
         subtitle="Firmele de la care cumperi servicii și produse (combustibil, service, asigurări, taxe de drum…)."
-        crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Parteneri" }, { label: "Furnizori" }]}
+        crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Evidențe" }, { label: "Furnizori" }]}
         actions={add}
       />
       <Panel flush>

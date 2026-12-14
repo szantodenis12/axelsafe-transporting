@@ -1,7 +1,7 @@
 /**
  * Create or reset a CRM account (admin_users).
  *
- *   pnpm admin:user --email ramona@axelsafe-transporting.com --name "Ramona" [--role dispatcher|admin] [--password '…'] [--disable]
+ *   pnpm admin:user --email ramona@axelsafe-transporting.com --name "Ramona" [--role dispatcher|admin|accounting] [--password '…'] [--disable]
  *
  * - Same e-mail again = update (new password / name / role) → this is also the password reset.
  * - Without --password a strong random password is generated and printed once.
@@ -34,7 +34,7 @@ const input = z
   .object({
     email: z.email("--email is required and must be a valid address").transform((v) => v.trim().toLowerCase()),
     name: z.string().trim().min(1, "--name is required").max(80),
-    role: z.enum(["admin", "dispatcher"], "--role must be admin or dispatcher"),
+    role: z.enum(["admin", "dispatcher", "accounting"], "--role must be admin, dispatcher or accounting"),
     password: z.string().min(10, "--password must have at least 10 characters").max(200).optional(),
     disable: z.boolean(),
   })
@@ -42,7 +42,7 @@ const input = z
 
 if (!input.success) {
   console.error(input.error.issues.map((i) => `✗ ${i.message}`).join("\n"));
-  console.error('\nUsage: pnpm admin:user --email name@company.com --name "Name" [--role dispatcher|admin] [--password …] [--disable]');
+  console.error('\nUsage: pnpm admin:user --email name@company.com --name "Name" [--role dispatcher|admin|accounting] [--password …] [--disable]');
   process.exit(1);
 }
 

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import QRCode from "qrcode";
 import { Check, FileText, Plus, Trash2, Undo2 } from "lucide-react";
 import { Badge, DataTable, DescList, EmptyState, EventLog, Money, Notice, Panel, StatRow, StatusBadge, Field, SelectOptions, type Column } from "@/components/admin/kit";
-import { ActionButton, ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/client";
+import { ActionButton, ActionForm, CopyText, FieldError, SubmitButton } from "@/components/admin/kit/client";
+import { uploadUrl } from "@/lib/tms/upload-link";
 import { fmtDate, fmtDateTime, fmtMoney } from "@/lib/tms/format";
 import {
   CURRENCIES,
@@ -324,6 +326,29 @@ export function InvoicesTab({ o, invoices, carrierInvoices }: { o: Order; invoic
   );
 }
 
+async function CarrierLinkPanel({ o }: { o: Order }) {
+  const url = uploadUrl(o.id);
+  const svg = await QRCode.toString(url, { type: "svg", margin: 0 });
+  const wa = `https://wa.me/?text=${encodeURIComponent(`Bună ziua! Vă rugăm să încărcați documentele pentru comanda ${o.number ?? ""} aici: ${url}`)}`;
+  return (
+    <Panel title="Link pentru transportator (QR)">
+      <div className="flex flex-wrap items-start gap-4">
+        <div role="img" aria-label="Cod QR pentru încărcarea documentelor" className="h-28 w-28 shrink-0 rounded-lg bg-white p-2 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="min-w-0 flex-1 space-y-3">
+          <p className="break-all font-mono text-[0.75rem] text-ink-3">{url}</p>
+          <div className="flex flex-wrap gap-2">
+            <CopyText text={url} />
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="a-btn a-btn-sm">
+              Trimite pe WhatsApp
+            </a>
+          </div>
+          <p className="text-[0.8125rem] text-ink-3">Documentele încărcate apar automat aici.</p>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 export function DocsTab({ o }: { o: Order }) {
   const files = o.data.files ?? [];
   const missing = missingDocs(o.data);
@@ -350,6 +375,7 @@ export function DocsTab({ o }: { o: Order }) {
       ) : (
         <Notice tone="green" title="Toate documentele cheie sunt încărcate." />
       )}
+      <CarrierLinkPanel o={o} />
       <Panel title="Încarcă document">
         <ActionForm action={uploadOrderDoc} resetOnSuccess className="grid grid-cols-12 items-end gap-3">
           <input type="hidden" name="id" value={o.id} />

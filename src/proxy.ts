@@ -6,6 +6,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, verifySessionToken } from "@/lib/admin/session";
 
+const ADMIN_PATH_HEADER = "x-admin-path";
 const NOINDEX = "noindex, nofollow, noarchive";
 
 export async function proxy(request: NextRequest) {
@@ -28,7 +29,10 @@ export async function proxy(request: NextRequest) {
     return res;
   }
 
-  const res = NextResponse.next();
+  // Forward the path so requireAdmin() can enforce role access for pages AND server actions.
+  const headers = new Headers(request.headers);
+  headers.set(ADMIN_PATH_HEADER, pathname);
+  const res = NextResponse.next({ request: { headers } });
   res.headers.set("X-Robots-Tag", NOINDEX);
   res.headers.set("Cache-Control", "private, no-store");
   return res;

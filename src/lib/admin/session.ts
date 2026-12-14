@@ -12,6 +12,8 @@ export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 export const MIN_SECRET_LENGTH = 16;
 /** Subject used by the shared-password fallback login. */
 export const FALLBACK_SUBJECT = "pw";
+/** Demo mode only: shared-password login that lands as the accounting role. */
+export const DEMO_ACCOUNTING_SUBJECT = "pwacc";
 
 const encoder = new TextEncoder();
 
@@ -45,7 +47,7 @@ export async function secretsMatch(provided: string, expected: string): Promise<
   return timingSafeEqualString(toHex(a), toHex(b));
 }
 
-const SUBJECT_RE = /^(pw|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const SUBJECT_RE = /^(pw|pwacc|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
 export async function createSessionToken(
   secret: string,

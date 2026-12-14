@@ -20,11 +20,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     store.list<TemplateData>("template", { where: { key: "terms_client", lang: "ro" }, limit: 1 }),
   ]);
   const terms = tpl.rows[0]?.data.body?.trim() || DEFAULT_TERMS_CLIENT;
-  const logoUrl = company.logoPath ? `/admin/fisiere?path=${encodeURIComponent(company.logoPath)}` : undefined;
   return (
     <>
       <PrintToolbar backHref={`/admin/comenzi/${id}`} title={`Confirmare comandă ${o.number ?? ""}`} />
-      <OrderDoc kind="client" number={o.number} order={o.data} company={company} partner={partner?.data ?? null} terms={terms} logoUrl={logoUrl} />
+      <OrderDoc kind="client" number={o.number} order={o.data} company={company} partner={partner?.data ?? null} terms={terms} />
     </>
   );
 }

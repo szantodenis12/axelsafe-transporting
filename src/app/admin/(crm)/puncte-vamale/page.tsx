@@ -34,7 +34,7 @@ export default async function CustomsListPage({ searchParams }: { searchParams: 
   );
   return (
     <>
-      <PageHeader title="Puncte vamale" subtitle="Birourile vamale folosite la comenzi. Le alegi direct la oprirea de vămuire." crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Parteneri" }, { label: "Puncte vamale" }]} actions={add} />
+      <PageHeader title="Puncte vamale" subtitle="Birourile vamale folosite la comenzi. Le alegi direct la oprirea de vămuire." crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Evidențe" }, { label: "Puncte vamale" }]} actions={add} />
       <Panel flush>
         <FilterBar action="/admin/puncte-vamale" q={q} placeholder="Caută după denumire, cod, oraș…">
           <FilterSelect name="country" value={country} label="Țară" options={COUNTRIES} />

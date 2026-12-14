@@ -48,7 +48,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: SP
       <PageHeader
         title="Locații salvate"
         subtitle="Locurile de încărcare și descărcare folosite des. Le alegi direct în comenzi și cotații."
-        crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Parteneri" }, { label: "Locații salvate" }]}
+        crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Evidențe" }, { label: "Locații salvate" }]}
         actions={
           <Link href="/admin/locatii/noua" className="a-btn a-btn-primary">
             <Plus size={15} /> Adaugă locație

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import QRCode from "qrcode";
 import { notFound } from "next/navigation";
 import type { CarrierData, OrderData, TemplateData } from "@/lib/tms/kinds";
 import { getCompany } from "@/lib/tms/settings";
 import { tms } from "@/lib/tms/store";
+import { uploadUrl } from "@/lib/tms/upload-link";
 import { PrintToolbar } from "../../../_components/DocFrame";
 import { OrderDoc } from "../../../_components/OrderDoc";
 import { DEFAULT_TERMS_CARRIER } from "../../../_components/terms";
@@ -20,11 +22,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     store.list<TemplateData>("template", { where: { key: "terms_carrier", lang: "ro" }, limit: 1 }),
   ]);
   const terms = tpl.rows[0]?.data.body?.trim() || DEFAULT_TERMS_CARRIER;
-  const logoUrl = company.logoPath ? `/admin/fisiere?path=${encodeURIComponent(company.logoPath)}` : undefined;
+  const href = uploadUrl(id);
+  const qrSvg = await QRCode.toString(href, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
   return (
     <>
       <PrintToolbar backHref={`/admin/comenzi/${id}`} title={`Comandă de transport ${o.number ?? ""}`} />
-      <OrderDoc kind="carrier" number={o.number} order={o.data} company={company} partner={partner?.data ?? null} terms={terms} logoUrl={logoUrl} />
+      <OrderDoc kind="carrier" number={o.number} order={o.data} company={company} partner={partner?.data ?? null} terms={terms} qrSvg={qrSvg} uploadHref={href} />
     </>
   );
 }

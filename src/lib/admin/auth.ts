@@ -8,14 +8,15 @@
  * As soon as the first user exists the fallback password stops working (and fallback sessions are rejected).
  */
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { UserRole } from "@/lib/leads/schema";
 import type { Actor } from "@/lib/leads/types";
 import { getUserRepository } from "@/lib/leads/repository";
-import { sharedPassword } from "./demo";
-import { ADMIN_COOKIE, FALLBACK_SUBJECT, MIN_SECRET_LENGTH, readSessionToken, secretsMatch } from "./session";
+import { canAccess, homeFor } from "./access";
+import { demoAccountingPassword, sharedPassword } from "./demo";
+import { ADMIN_COOKIE, DEMO_ACCOUNTING_SUBJECT, FALLBACK_SUBJECT, MIN_SECRET_LENGTH, readSessionToken, secretsMatch } from "./session";
 
 if (typeof window !== "undefined") {
   throw new Error("lib/admin/auth must never be bundled for the browser");
@@ -76,6 +77,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const subject = await readSessionToken(token, sessionSecret());
   if (!subject) return null;
 
+  if (subject === DEMO_ACCOUNTING_SUBJECT) {
+    return demoAccountingPassword() ? { id: null, name: "Contabilitate (demo)", role: "accounting", fallback: true } : null;
+  }
   if (subject === FALLBACK_SUBJECT) {
     if ((await getLoginMode()) !== "fallback") return null;
     return { id: null, name: fallbackAuthor(), role: "admin", fallback: true };
@@ -100,7 +104,12 @@ export async function hasAdminSession(): Promise<boolean> {
 /** Redirects to the login page when there is no valid session. Call inside <Suspense>. */
 export async function requireAdmin(nextPath?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (user) return user;
+  if (user) {
+    // x-admin-path is set by proxy.ts (overwrites any client-sent value) and also covers server actions.
+    const path = (await headers()).get("x-admin-path");
+    if (path && !canAccess(user.role, path)) redirect(homeFor(user.role));
+    return user;
+  }
   const next = nextPath && nextPath.startsWith("/admin") ? `?next=${encodeURIComponent(nextPath)}` : "";
   redirect(`/admin/login${next}`);
 }

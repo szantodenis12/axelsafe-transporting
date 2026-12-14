@@ -24,6 +24,8 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { canAccess } from "@/lib/admin/access";
+import type { UserRole } from "@/lib/leads/schema";
 
 /**
  * Admin navigation — grouped like Quick Cargo (the team uses all of it), Romanian labels.
@@ -131,6 +133,12 @@ export const NAV: NavGroup[] = [
     items: [
       { key: "clients", href: "/admin/clienti", label: "Clienți", icon: Building2 },
       { key: "carriers", href: "/admin/transportatori", label: "Transportatori", icon: Truck },
+    ],
+  },
+  {
+    // cerut de client (14.12.2026): la Parteneri rămân doar clienții și transportatorii
+    label: "Evidențe",
+    items: [
       { key: "vendors", href: "/admin/furnizori", label: "Furnizori", icon: Warehouse },
       { key: "locations", href: "/admin/locatii", label: "Locații salvate", icon: MapPin },
       { key: "customs", href: "/admin/puncte-vamale", label: "Puncte vamale", icon: ShieldCheck },
@@ -185,6 +193,17 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
+
+/** NAV limited to what a role may open (empty groups / parents dropped). */
+export function navFor(role: UserRole | undefined): NavGroup[] {
+  if (!role || role !== "accounting") return NAV;
+  return NAV.map((g) => ({
+    ...g,
+    items: g.items
+      .map((item) => (item.children ? { ...item, children: item.children.filter((c) => canAccess(role, c.href)) } : item))
+      .filter((item) => canAccess(role, item.href) && (!item.children || item.children.length > 0)),
+  })).filter((g) => g.items.length > 0);
+}
 
 export function isActive(pathname: string, leaf: NavLeaf): boolean {
   if (!pathname) return false;

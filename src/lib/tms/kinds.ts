@@ -101,7 +101,7 @@ export type ClientData = PartnerBase & {
   employees?: number;
 };
 
-export const FLEET_TYPES = ["2.4 tone", "3.5 tone", "7.5 tone", "40 tone Standard", "40 tone Mega", "Platformă", "Trailer Low bed", "Trailer Normal", "Benă", "Walking Floor", "Tandem", "Transport autoturisme", "Coilmulde", "Prelată extensibilă", "Hiab"] as const;
+export const FLEET_TYPES = ["2.4 tone", "3.5 tone", "7.5 tone", "40 tone Standard", "40 tone Mega", "Frigorific (Frigo)", "Frigorific 40 tone", "Platformă", "Trailer Low bed", "Trailer Normal", "Benă", "Walking Floor", "Tandem", "Transport autoturisme", "Coilmulde", "Prelată extensibilă", "Hiab"] as const;
 export const FLEET_FEATURES = ["Frigo", "ADR", "Sumal", "Stendere", "Lift", "Rampă", "Dubă", "Prelată", "GMP+", "Double Deck"] as const;
 
 export type CarrierData = PartnerBase & {
@@ -495,6 +495,11 @@ export type CompanySettings = {
   shareCapital?: string;
   vatOnCollection?: boolean;
   address: Address;
+  /** Adresa de corespondență (apare pe comanda de transport). */
+  correspondence?: Address;
+  /** Persoana de contact și telefonul ei (pe comanda de transport). */
+  contactPerson?: string;
+  contactPhone?: string;
   branches?: (Address & { name: string })[];
   email?: string;
   phone?: string;

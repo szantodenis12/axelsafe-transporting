@@ -1,13 +1,18 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { CopyText, SubmitButton } from "@/components/admin/kit/client";
+import { ROLE_LABEL } from "@/lib/leads/labels";
 import { USER_ROLES, type UserRole } from "@/lib/leads/schema";
 import { createUser, resetUserPassword, updateUser, type UserActionState } from "./actions";
 
-const ROLE_LABEL: Record<UserRole, string> = { admin: "Administrator", dispatcher: "Dispecer" };
+const ROLE_HINT: Record<UserRole, string> = {
+  admin: "Acces complet, inclusiv utilizatori și setări.",
+  dispatcher: "Acces la toată platforma, fără gestionarea utilizatorilor.",
+  accounting: "Vede doar partea financiară: facturi, încasări, e-Factura, rapoarte financiare, curs valutar.",
+};
 
 function Result({ state }: { state: UserActionState }) {
   if (state.error) {
@@ -37,6 +42,7 @@ function Result({ state }: { state: UserActionState }) {
 export function CreateUserForm() {
   const [state, action] = useActionState<UserActionState, FormData>(createUser, {});
   const router = useRouter();
+  const [role, setRole] = useState<UserRole>("dispatcher");
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state, router]);
@@ -56,11 +62,12 @@ export function CreateUserForm() {
         </div>
         <div className="col-span-12 sm:col-span-6 md:col-span-2">
           <label className="a-field-label" htmlFor="u-role">Rol</label>
-          <select id="u-role" name="role" defaultValue="dispatcher" className="a-select">
+          <select id="u-role" name="role" value={role} onChange={(e) => setRole(USER_ROLES.find((r) => r === e.target.value) ?? "dispatcher")} className="a-select">
             {USER_ROLES.map((r) => (
               <option key={r} value={r}>{ROLE_LABEL[r]}</option>
             ))}
           </select>
+          <p className="a-field-hint">{ROLE_HINT[role]}</p>
           {err("role")}
         </div>
         <div className="col-span-12 sm:col-span-6 md:col-span-4">

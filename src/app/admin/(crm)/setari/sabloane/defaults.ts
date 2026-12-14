@@ -1,5 +1,6 @@
 /** Default e-mail templates and terms & conditions (ro + en). Used by "Generează șabloanele implicite". */
 import type { TemplateKey } from "@/lib/tms/kinds";
+import { DEFAULT_TERMS_CARRIER } from "../../comenzi/_components/terms";
 
 export const TEMPLATE_VARIABLES: { name: string; label: string }[] = [
   { name: "{NR_COMANDA}", label: "Numărul comenzii" },
@@ -64,20 +65,7 @@ const MAILS: Record<Exclude<TemplateKey, "terms_carrier" | "terms_client">, Reco
   },
 };
 
-const T_CARRIER_RO = `TERMENI ȘI CONDIȚII – COMANDĂ DE TRANSPORT (TRANSPORTATOR)
-
-1. Cadru legal. Transportul se execută în conformitate cu Convenția CMR (Geneva, 1956), cu legislația română și europeană în vigoare și cu prezentele condiții, care fac parte integrantă din comanda de transport.
-2. Confirmarea comenzii. Transportatorul confirmă comanda prin semnătură și ștampilă pe toate paginile și o returnează expeditorului în maximum 1 oră de la primire. Lipsa confirmării nu înlătură obligațiile transportatorului dacă acesta a început executarea comenzii.
-3. Interdicția subcontractării și a reîncărcării. Transportatorul execută transportul cu mijloacele proprii. Subcontractarea, cedarea comenzii sau reîncărcarea mărfii pe alt vehicul sunt interzise fără acordul scris prealabil al expeditorului. Încălcarea atrage plata unei penalități egale cu valoarea transportului și răspunderea integrală pentru marfă.
-4. Verificarea mărfii și a ambalării. Transportatorul este obligat să verifice la încărcare numărul de colete, starea aparentă a mărfii și a ambalajului, precum și corectitudinea asigurării și fixării încărcăturii (centuri, bare, covorașe antiderapante). Rezervele se înscriu în CMR. Vehiculul trebuie să fie curat, uscat, fără mirosuri și cu prelata în stare bună.
-5. Asigurarea CMR. Transportatorul declară că deține o asigurare de răspundere civilă CMR valabilă, cu o sumă asigurată adecvată valorii mărfii, și o prezintă la cerere. Transportatorul răspunde pentru pierderea, avarierea sau livrarea cu întârziere a mărfii în limitele legii și ale prezentelor condiții.
-6. Staționări. Timpul de încărcare și descărcare este de 24 de ore, gratuit, în Uniunea Europeană. După acest termen, staționarea se plătește numai dacă a fost solicitată și documentată în scris (CMR, ștampila și ora sosirii/plecării) și se comunică expeditorului în 24 de ore de la apariție.
-7. Întârzieri și neprezentare. Neprezentarea la încărcare sau întârzierea față de termenul din comandă, din vina transportatorului, dă dreptul expeditorului la penalități de 0,5% din valoarea transportului pe oră de întârziere, până la maximum 100%, precum și la recuperarea prejudiciului suplimentar. În caz de neprezentare, comanda poate fi anulată fără preaviz.
-8. Obligația de informare. Transportatorul comunică imediat orice incident, avarie, întârziere sau modificare a traseului și furnizează la cerere poziția vehiculului. Schimbarea șoferului sau a numerelor de înmatriculare se face doar cu acordul expeditorului.
-9. Documente și plată. Plata se face în termenul din comandă, calculat de la primirea facturii și a CMR-ului original semnat și ștampilat de destinatar. Factura menționează numărul comenzii. Documentele incomplete sau incorecte suspendă termenul de plată. Compensarea cu eventualele penalități este permisă.
-10. Confidențialitate și neconcurență. Transportatorul păstrează confidențialitatea datelor comenzii și nu are dreptul să contacteze clientul final al expeditorului, direct sau indirect, în vederea unor transporturi viitoare, pe durata colaborării și 24 de luni după încheierea ei. Încălcarea se sancționează cu o penalitate egală cu 20% din valoarea transportului pentru fiecare caz.
-11. Forță majoră. Părțile nu răspund pentru neexecutarea cauzată de forță majoră, cu condiția notificării în 24 de ore și a dovedirii evenimentului.
-12. Legea aplicabilă și litigii. Prezenta comandă este supusă legii române. Litigiile se soluționează amiabil, iar în caz contrar de instanțele române competente de la sediul expeditorului.`;
+const T_CARRIER_RO = DEFAULT_TERMS_CARRIER;
 
 const T_CARRIER_EN = `TERMS AND CONDITIONS – TRANSPORT ORDER (CARRIER)
 

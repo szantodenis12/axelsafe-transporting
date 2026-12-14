@@ -55,7 +55,7 @@ export type CallbackTime = (typeof CALLBACK_TIMES)[number];
 export const CARRIER_CHECKS = ["license", "cmr", "vehicleDocs", "companyActive"] as const;
 export type CarrierCheckKey = (typeof CARRIER_CHECKS)[number];
 
-export const USER_ROLES = ["admin", "dispatcher"] as const;
+export const USER_ROLES = ["admin", "dispatcher", "accounting"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 /* ───────────────────────── Field primitives ───────────────────────── */

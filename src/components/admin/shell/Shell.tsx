@@ -6,11 +6,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Bell, ChevronDown, LogOut, Menu, Plus, Search, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { logoutAction } from "@/app/admin/login/actions";
-import { NAV, isActive, isItemActive, titleFor, type NavItem } from "./nav";
+import { canAccess } from "@/lib/admin/access";
+import type { UserRole } from "@/lib/leads/schema";
+import { isActive, isItemActive, navFor, titleFor, type NavItem } from "./nav";
 import { ThemeIconButton, ThemeSwitchRow } from "./ThemeToggle";
 
 export type ShellCounts = Partial<Record<string, number>>;
-export type ShellUser = { name: string; role: string; initials: string };
+export type ShellUser = { name: string; role: string; initials: string; roleKey?: UserRole };
 
 function CountBadge({ value }: { value?: number }) {
   return typeof value === "number" && value > 0 ? <span className="a-side-count">{value > 99 ? "99+" : value}</span> : null;
@@ -69,10 +71,20 @@ function SideItem({ item, pathname, counts, onNavigate }: { item: NavItem; pathn
   );
 }
 
-function SideNav({ pathname, counts, onNavigate }: { pathname: string; counts?: ShellCounts; onNavigate?: () => void }) {
+function SideNav({ pathname, counts, onNavigate, role }: { pathname: string; counts?: ShellCounts; onNavigate?: () => void; role?: UserRole }) {
+  // loading frame (no session read yet): neutral placeholders, never the full menu
+  if (!pathname) {
+    return (
+      <div aria-hidden className="flex flex-col gap-2 px-4 pt-6">
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className="h-7 rounded-lg bg-[var(--side-hover)]" style={{ width: `${55 + ((i * 37) % 40)}%` }} />
+        ))}
+      </div>
+    );
+  }
   return (
     <nav aria-label="Meniu principal" className="flex flex-col gap-1 pb-4">
-      {NAV.map((g) => (
+      {navFor(role).map((g) => (
         <div key={g.label}>
           <p className="a-side-group">{g.label}</p>
           <div className="flex flex-col gap-px px-2.5">
@@ -167,6 +179,8 @@ function ShellFrame({ pathname, counts, user, demo, children }: ShellProps & { p
     };
   }, [drawer]);
   const alerts = counts?.alerts ?? 0;
+  const canAddOrder = !!user?.roleKey && canAccess(user.roleKey, "/admin/comenzi/noua");
+  const canSeeAlerts = !!user?.roleKey && canAccess(user.roleKey, "/admin/alerte");
 
   return (
     <div className="min-h-dvh">
@@ -177,7 +191,7 @@ function ShellFrame({ pathname, counts, user, demo, children }: ShellProps & { p
           </Link>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:rgba(190,210,235,0.18)_transparent] [scrollbar-width:thin]">
-          <SideNav pathname={pathname} counts={counts} />
+          <SideNav pathname={pathname} counts={counts} role={user?.roleKey} />
         </div>
         <UserFoot user={user} />
       </aside>
@@ -193,7 +207,7 @@ function ShellFrame({ pathname, counts, user, demo, children }: ShellProps & { p
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <SideNav pathname={pathname} counts={counts} onNavigate={() => setDrawer(false)} />
+              <SideNav pathname={pathname} counts={counts} onNavigate={() => setDrawer(false)} role={user?.roleKey} />
             </div>
             <UserFoot user={user} />
           </aside>
@@ -211,15 +225,19 @@ function ShellFrame({ pathname, counts, user, demo, children }: ShellProps & { p
               <p className="truncate text-[0.9375rem] font-medium text-ink">{title}</p>
             </div>
             <GlobalSearch className="hidden w-[340px] md:block" />
+            {canAddOrder ? (
             <Link href="/admin/comenzi/noua" className="a-btn a-btn-primary a-btn-sm hidden sm:inline-flex">
               <Plus size={15} strokeWidth={2} aria-hidden /> Comandă nouă
             </Link>
+            ) : null}
+            {canSeeAlerts ? (
             <Link href="/admin/alerte" className="a-btn a-btn-ghost a-btn-icon relative" title="Alerte" aria-label={`Alerte${alerts ? `: ${alerts}` : ""}`}>
               <Bell size={17} strokeWidth={1.7} />
               {alerts > 0 ? (
                 <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--tone-red-solid)] px-1 font-mono text-[0.625rem] text-white">{alerts > 99 ? "99+" : alerts}</span>
               ) : null}
             </Link>
+            ) : null}
             <ThemeIconButton />
           </div>
           <div className="px-4 pb-3 md:hidden">

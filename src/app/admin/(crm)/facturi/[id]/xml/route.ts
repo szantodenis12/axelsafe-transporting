@@ -3,6 +3,7 @@
  * Upload it manually in ANAF SPV until the automatic connection is configured.
  */
 import { NextResponse, type NextRequest } from "next/server";
+import { canAccess } from "@/lib/admin/access";
 import { getCurrentUser } from "@/lib/admin/auth";
 import { getTmsStore } from "@/lib/tms/store";
 import { getCompany } from "@/lib/tms/settings";
@@ -87,6 +88,7 @@ function paymentMeans(d: InvoiceData, banks: BankAccount[]): string {
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) return new NextResponse("Unauthorized", { status: 401 });
+  if (!canAccess(user.role, `/admin/facturi/${(await ctx.params).id}/xml`)) return new NextResponse("Forbidden", { status: 403 });
   const { id } = await ctx.params;
   const store = await getTmsStore();
   if (!store) return new NextResponse("Store not configured", { status: 503 });

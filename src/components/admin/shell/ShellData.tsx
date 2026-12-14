@@ -14,7 +14,7 @@ export async function ShellData({ children }: { children: ReactNode }) {
   await connection();
   const current = await getCurrentUser();
   const user: ShellUser | undefined = current
-    ? { name: current.name, role: current.fallback ? "Parolă comună" : ROLE_LABEL[current.role], initials: initials(current.name) }
+    ? { name: current.name, role: current.fallback && current.role !== "accounting" ? "Parolă comună" : ROLE_LABEL[current.role], initials: initials(current.name), roleKey: current.role }
     : undefined;
   const counts: ShellCounts = {};
   if (current) {

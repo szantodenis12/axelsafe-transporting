@@ -84,6 +84,24 @@ export default async function SetariPage() {
           </Field>
         </FormSection>
 
+        <FormSection title="Corespondență și persoană de contact" subtitle="Apar pe comanda de transport către transportator.">
+          <Field label="Persoană de contact" name="contactPerson" className="col-span-12 sm:col-span-6 md:col-span-6">
+            <input id="contactPerson" name="contactPerson" defaultValue={c.contactPerson} className="a-input" />
+          </Field>
+          <Field label="Telefon persoană de contact" name="contactPhone" className="col-span-12 sm:col-span-6 md:col-span-6">
+            <input id="contactPhone" name="contactPhone" defaultValue={c.contactPhone} className="a-input" inputMode="tel" />
+          </Field>
+          <Field label="Adresă corespondență (stradă, număr)" name="correspondence.address" className="col-span-12 md:col-span-6">
+            <input id="correspondence.address" name="correspondence.address" defaultValue={c.correspondence?.address} className="a-input" />
+          </Field>
+          <Field label="Localitate" name="correspondence.city" className="col-span-12 sm:col-span-6 md:col-span-3">
+            <input id="correspondence.city" name="correspondence.city" defaultValue={c.correspondence?.city} className="a-input" />
+          </Field>
+          <Field label="Județ" name="correspondence.county" className="col-span-12 sm:col-span-6 md:col-span-3">
+            <input id="correspondence.county" name="correspondence.county" defaultValue={c.correspondence?.county} className="a-input" />
+          </Field>
+        </FormSection>
+
         <FormSection title="Date bancare" subtitle="Conturile pot fi alese pe factură.">
           <BankRows initial={c.banks} />
         </FormSection>

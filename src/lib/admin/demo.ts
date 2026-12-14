@@ -7,4 +7,7 @@
  */
 export const isAdminDemo = () => process.env.ADMIN_DEMO === "1";
 
+/** Demo mode only: a second shared password that signs in as "Contabilitate" (to try the restricted view). */
+export const demoAccountingPassword = () => (isAdminDemo() ? process.env.ADMIN_DEMO_ACCOUNTING_PASSWORD?.trim() || undefined : undefined);
+
 export const sharedPassword = () => (isAdminDemo() ? process.env.ADMIN_DEMO_PASSWORD?.trim() : undefined) || process.env.ADMIN_PASSWORD?.trim() || undefined;
