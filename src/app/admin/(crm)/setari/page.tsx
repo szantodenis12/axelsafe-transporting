@@ -3,6 +3,7 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/cli
 import { Field, FormSection, PageHeader, SelectOptions } from "@/components/admin/kit";
 import { COUNTRIES, VAT_CODES } from "@/lib/tms/kinds";
 import { getCompany } from "@/lib/tms/settings";
+import { getStampSrc } from "@/lib/tms/stamp";
 import { tms } from "@/lib/tms/store";
 import { saveCompany } from "./actions";
 import { AnafButton, BankRows, BranchRows } from "./CompanyRepeaters";
@@ -15,6 +16,7 @@ const fileHref = (p: string) => `/admin/fisiere?path=${encodeURIComponent(p)}`;
 export default async function SetariPage() {
   const { store } = await tms();
   const c = await getCompany(store);
+  const stampSrc = await getStampSrc(store);
   const countries = Object.entries(COUNTRIES).map(([k, v]) => [k, `${v} (${k})`] as [string, string]);
 
   return (
@@ -125,17 +127,21 @@ export default async function SetariPage() {
             ) : null}
           </div>
           <div className="col-span-12 md:col-span-6">
-            <Field label="Ștampilă" name="stamp">
+            <Field label="Ștampila și semnătura folosite pe comenzi și facturi" name="stamp">
               <input id="stamp" name="stamp" type="file" accept="image/png,image/jpeg,image/webp" className="a-input" />
               <FieldError name="stamp" />
             </Field>
-            {c.stampPath ? (
+            {stampSrc ? (
               <div className="mt-3 flex items-center gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={fileHref(c.stampPath)} alt="Ștampilă curentă" className="max-h-20 max-w-[200px] rounded-lg border border-line bg-white object-contain p-2" />
-                <label className="flex items-center gap-2 text-[0.8125rem] text-ink-2">
-                  <input type="checkbox" name="stampRemove" className="a-check" /> Șterge ștampila
-                </label>
+                <img src={stampSrc} alt="Ștampila și semnătura curente" className="max-h-24 max-w-[220px] rounded-lg border border-line bg-white object-contain p-2" />
+                {c.stampPath ? (
+                  <label className="flex items-center gap-2 text-[0.8125rem] text-ink-2">
+                    <input type="checkbox" name="stampRemove" className="a-check" /> Șterge ștampila încărcată
+                  </label>
+                ) : (
+                  <span className="text-[0.8125rem] text-ink-3">Imaginea implicită a platformei. Încărcarea unui fișier o înlocuiește.</span>
+                )}
               </div>
             ) : null}
           </div>

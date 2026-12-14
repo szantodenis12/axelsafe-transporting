@@ -837,6 +837,7 @@ html.admin-root[data-theme="light"] .a-btn-primary:hover {
   html.admin-root,
   html.admin-root body {
     background: #fff !important;
+    color-scheme: light !important;
   }
   .admin-ambient,
   .no-print {
