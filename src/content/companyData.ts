@@ -140,7 +140,7 @@ export const companyData = {
     [] as { title: string; text: string }[],
     "Roland 13.11.2026 — removed from the carriers page copy",
   ),
-  whatsapp: placeholder({ number: "40759419010" }, "confirm the WhatsApp number with the client"),
+  whatsapp: verified({ number: "40759419010" }, "client, 17.12.2026 (via Denis): this number stays"),
 } as const;
 
 export type CompanyData = typeof companyData;
