@@ -207,7 +207,7 @@ export const en = {
       primary: "Request a transport quote",
       secondary: "Contact us",
     },
-    /** [PLACEHOLDER] prototype-only labels for the network visual. Not approved copy. */
+    /** Labels for the network visual. Approved by Roland (ticket #25, 13.11.2026). */
     network: {
       caption: "Main European roads. Illustrative map, not AXEL SAFE's routes.",
       origin: "Reghin, Romania",
@@ -301,7 +301,7 @@ export const en = {
       note: "If the goods need special equipment or conditions, we check availability first and only then send you the quote.",
       cta: "Request a quote",
     },
-    /** [PLACEHOLDER] prototype-only section headings for companyData transport types / industries. */
+    /** Section headings for companyData transport types / industries. Approved by Roland (ticket #25, 13.11.2026). */
     extras: {
       typesEyebrow: "05 / EQUIPMENT TYPES",
       typesTitle: "Semi-trailers for different types of goods.",
@@ -466,7 +466,7 @@ export const en = {
         { title: "We start working together", text: "Depending on the requests we have, we can offer you trips that fit your company's operations." },
       ],
     },
-    /** [PLACEHOLDER] prototype-only headings for companyData carrier requirements / conditions. */
+    /** Headings for companyData carrier requirements / conditions. Approved by Roland (ticket #25, 13.11.2026). */
     extras: {
       requirementsEyebrow: "03 / TERMS OF COOPERATION",
       requirementsTitle: "What we check before we start working together.",
@@ -483,7 +483,7 @@ export const en = {
     },
   },
 
-  /** [PLACEHOLDER] DRAFT written by EDH from facts confirmed on the 10.11.2026 call; needs client approval before launch. */
+  /** Written by EDH from facts confirmed on the 10.11.2026 call. Approved by Roland (ticket #25, 13.11.2026). */
   vetting: {
     hero: {
       eyebrow: "SAFETY AND CHECKS",
@@ -625,7 +625,7 @@ export const en = {
     },
   },
 
-  /** [PLACEHOLDER] prototype-only copy for the equipment explorer + example request. Needs client approval. */
+  /** Copy for the equipment explorer + example request. Approved by Roland (ticket #25, 13.11.2026). */
   showcase: {
     equipment: {
       title: "The right semi-trailer for each type of goods.",
@@ -655,7 +655,7 @@ export const en = {
   },
 
   /**
-   * FAQ: [PLACEHOLDER] DRAFT written by EDH from verified facts only; needs client approval before launch.
+   * FAQ: written by EDH from verified facts only. Approved by Roland (ticket #25, 13.11.2026).
    * Feeds the visible FAQ sections AND the FAQPage JSON-LD (same source).
    */
   faq: {

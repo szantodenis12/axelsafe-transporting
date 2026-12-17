@@ -1,5 +1,5 @@
 /**
- * GUÍAS (ES). [PLACEHOLDER] BORRADOR de EDH a partir de conocimiento general del sector; requiere aprobación del cliente antes del lanzamiento.
+ * GUÍAS (ES). Redactado por EDH a partir de conocimiento general del sector. Aprobado por Roland (ticket #25, 13.11.2026).
  * Sin cifras de la empresa fuera de los datos verificados en companyData. Sin precios.
  */
 import type { GuidesContent } from "./types";

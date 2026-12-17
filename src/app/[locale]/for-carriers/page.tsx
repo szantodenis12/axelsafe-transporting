@@ -102,7 +102,7 @@ export default async function ForCarriersPage({ params }: PageProps<"/[locale]/f
         </div>
       </section>
 
-      {/* 05 — What you get: verified items + one [PLACEHOLDER] item (carrierOffer) */}
+      {/* 05 — What you get: carrier benefits + the carrier offer (all verified in companyData) */}
       <section className="section-y band-soft">
         <div className="wrap grid-12 gap-y-10">
           <div className="col-span-12 lg:col-span-5">

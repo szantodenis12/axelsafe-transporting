@@ -1,6 +1,6 @@
 /**
  * Locale-aware display values for companyData facts.
- * The FACT (and its verified / [PLACEHOLDER] status) lives in companyData.ts;
+ * The FACT (and its verified / placeholder status) lives in companyData.ts;
  * this file only translates how a fact is written in RO / ES. Keep values 1:1 with companyData.
  */
 import { companyData, type CompanyData } from "./companyData";

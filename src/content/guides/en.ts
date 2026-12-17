@@ -1,5 +1,5 @@
 /**
- * GUIDES (EN). [PLACEHOLDER] DRAFT written by EDH from general industry knowledge; needs client approval before launch.
+ * GUIDES (EN). Written by EDH from general industry knowledge. Approved by Roland (ticket #25, 13.11.2026).
  * No company figures beyond the verified facts in companyData (30+ carriers, ~100 shipments/month, 24/7, < 1 h).
  * No prices.
  */

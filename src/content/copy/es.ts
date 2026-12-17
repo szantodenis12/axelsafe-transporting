@@ -210,7 +210,7 @@ export const es: Dictionary = {
       primary: "Solicita un presupuesto de transporte",
       secondary: "Contacta con nosotros",
     },
-    /** [PLACEHOLDER] etiquetas solo para el prototipo, para el visual de la red. No es texto aprobado. */
+    /** Etiquetas para el visual de la red. Aprobado por Roland (ticket #25, 13.11.2026). */
     network: {
       caption: "Principales carreteras europeas. Mapa ilustrativo, no son las rutas de AXEL SAFE.",
       origin: "Reghin, Rumanía",
@@ -304,7 +304,7 @@ export const es: Dictionary = {
       note: "Si la mercancía necesita un equipo o condiciones especiales, primero comprobamos la disponibilidad y después te enviamos la oferta.",
       cta: "Solicita un presupuesto",
     },
-    /** [PLACEHOLDER] títulos solo para el prototipo, para los tipos de transporte / sectores de companyData. */
+    /** Títulos para los tipos de transporte / sectores de companyData. Aprobado por Roland (ticket #25, 13.11.2026). */
     extras: {
       typesEyebrow: "05 / TIPOS DE EQUIPO",
       typesTitle: "Semirremolques para distintos tipos de mercancía.",
@@ -469,7 +469,7 @@ export const es: Dictionary = {
         { title: "Empezamos a colaborar", text: "Según las solicitudes que tengamos, podemos proponerte portes que encajen con la actividad de tu empresa." },
       ],
     },
-    /** [PLACEHOLDER] títulos solo para el prototipo, para los requisitos / condiciones de colaboración de companyData. */
+    /** Títulos para los requisitos / condiciones de colaboración de companyData. Aprobado por Roland (ticket #25, 13.11.2026). */
     extras: {
       requirementsEyebrow: "03 / CONDICIONES DE COLABORACIÓN",
       requirementsTitle: "Qué comprobamos antes de empezar a colaborar.",
@@ -486,7 +486,7 @@ export const es: Dictionary = {
     },
   },
 
-  /** [PLACEHOLDER] BORRADOR de EDH a partir de los datos confirmados en la llamada del 10.11.2026; requiere aprobación del cliente antes del lanzamiento. */
+  /** Redactado por EDH a partir de los datos confirmados en la llamada del 10.11.2026. Aprobado por Roland (ticket #25, 13.11.2026). */
   vetting: {
     hero: {
       eyebrow: "SEGURIDAD Y VERIFICACIÓN",
@@ -628,7 +628,7 @@ export const es: Dictionary = {
     },
   },
 
-  /** [PLACEHOLDER] texto solo para el prototipo, para el explorador de equipos + el ejemplo de solicitud. Requiere aprobación del cliente. */
+  /** Texto para el explorador de equipos + el ejemplo de solicitud. Aprobado por Roland (ticket #25, 13.11.2026). */
   showcase: {
     equipment: {
       title: "El semirremolque adecuado para cada tipo de mercancía.",
@@ -658,7 +658,7 @@ export const es: Dictionary = {
   },
 
   /**
-   * FAQ: [PLACEHOLDER] BORRADOR de EDH solo con datos verificados; requiere aprobación del cliente antes del lanzamiento.
+   * FAQ: redactado por EDH solo con datos verificados. Aprobado por Roland (ticket #25, 13.11.2026).
    * Alimenta las secciones FAQ visibles Y el JSON-LD FAQPage (misma fuente).
    */
   faq: {

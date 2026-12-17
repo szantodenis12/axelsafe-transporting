@@ -210,7 +210,7 @@ export const ro: Dictionary = {
       primary: "Solicită o ofertă de transport",
       secondary: "Contactează-ne",
     },
-    /** [PLACEHOLDER] etichete doar pentru prototip, pentru vizualul rețelei. Nu sunt text aprobat. */
+    /** Etichete pentru vizualul rețelei. Aprobat de Roland (tichet #25, 13.11.2026). */
     network: {
       caption: "Principalele drumuri europene. Hartă ilustrativă, nu rutele AXEL SAFE.",
       origin: "Reghin, România",
@@ -304,7 +304,7 @@ export const ro: Dictionary = {
       note: "Dacă marfa cere un echipament sau condiții speciale, verificăm întâi disponibilitatea și abia apoi îți trimitem oferta.",
       cta: "Solicită o ofertă",
     },
-    /** [PLACEHOLDER] titluri doar pentru prototip, pentru tipurile de transport / sectoarele din companyData. */
+    /** Titluri pentru tipurile de transport / sectoarele din companyData. Aprobat de Roland (tichet #25, 13.11.2026). */
     extras: {
       typesEyebrow: "05 / TIPURI DE ECHIPAMENTE",
       typesTitle: "Semiremorci pentru diferite tipuri de marfă.",
@@ -469,7 +469,7 @@ export const ro: Dictionary = {
         { title: "Începem colaborarea", text: "În funcție de solicitările disponibile, îți putem propune curse compatibile cu activitatea companiei tale." },
       ],
     },
-    /** [PLACEHOLDER] titluri doar pentru prototip, pentru cerințele / condițiile de colaborare din companyData. */
+    /** Titluri pentru cerințele / condițiile de colaborare din companyData. Aprobat de Roland (tichet #25, 13.11.2026). */
     extras: {
       requirementsEyebrow: "03 / CONDIȚII DE COLABORARE",
       requirementsTitle: "Ce verificăm înainte de începerea colaborării.",
@@ -486,7 +486,7 @@ export const ro: Dictionary = {
     },
   },
 
-  /** [PLACEHOLDER] DRAFT scris de EDH din faptele confirmate la apelul din 10.11.2026; necesită aprobarea clientului înainte de lansare. */
+  /** Scris de EDH din faptele confirmate la apelul din 10.11.2026. Aprobat de Roland (tichet #25, 13.11.2026). */
   vetting: {
     hero: {
       eyebrow: "SIGURANȚĂ ȘI VERIFICARE",
@@ -628,7 +628,7 @@ export const ro: Dictionary = {
     },
   },
 
-  /** [PLACEHOLDER] text doar pentru prototip, pentru explorerul de echipamente + exemplul de solicitare. Necesită aprobarea clientului. */
+  /** Text pentru explorerul de echipamente + exemplul de solicitare. Aprobat de Roland (tichet #25, 13.11.2026). */
   showcase: {
     equipment: {
       title: "Semiremorca potrivită pentru fiecare tip de marfă.",
@@ -658,7 +658,7 @@ export const ro: Dictionary = {
   },
 
   /**
-   * FAQ: [PLACEHOLDER] DRAFT scris de EDH doar din fapte verificate; necesită aprobarea clientului înainte de lansare.
+   * FAQ: scris de EDH doar din fapte verificate. Aprobat de Roland (tichet #25, 13.11.2026).
    * Alimentează secțiunile FAQ vizibile ȘI JSON-LD FAQPage (aceeași sursă).
    */
   faq: {

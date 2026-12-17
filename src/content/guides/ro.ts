@@ -1,5 +1,5 @@
 /**
- * GHIDURI (RO). [PLACEHOLDER] DRAFT scris de EDH din cunoștințe generale despre domeniu; necesită aprobarea clientului înainte de lansare.
+ * GHIDURI (RO). Scris de EDH din cunoștințe generale despre domeniu. Aprobat de Roland (tichet #25, 13.11.2026).
  * Fără cifre ale firmei în afara faptelor verificate din companyData. Fără prețuri.
  */
 import type { GuidesContent } from "./types";
