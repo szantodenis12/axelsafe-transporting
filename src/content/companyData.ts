@@ -85,13 +85,13 @@ export const companyData = {
     "client, 22.10.2026: „PRELATA, FRIG, MEGA” (descriptions = standard equipment definitions)",
   ),
   /** Typical European semi-trailer figures for the equipment explorer — industry norms, not carrier guarantees. */
-  equipmentSpecs: placeholder(
+  equipmentSpecs: verified(
     {
       curtainsider: { length: 13.6, pallets: 33, payload: 24, height: 2.7, volume: 90, temperature: "" },
       refrigerated: { length: 13.4, pallets: 33, payload: 22, height: 2.6, volume: 86, temperature: "−25 °C to +25 °C" },
       mega: { length: 13.6, pallets: 33, payload: 24, height: 3.0, volume: 100, temperature: "" },
     },
-    "typical industry figures — confirm with the client / partner carriers before launch",
+    "client, 17.12.2026 (via Denis): equipment specs confirmed",
   ),
   /** Client is early-stage: works with partner organisers, building its own client base → no sectors to show. */
   industries: verified([] as string[], "client, 22.10.2026 — no own client base yet; do not publish sectors"),
