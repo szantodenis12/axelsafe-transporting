@@ -8,6 +8,8 @@ export type PageExtras = {
   vetting: { checkTitles: readonly string[] };
   howWeWork: { finalCta: { titleLines: readonly string[]; text: string; cta: string } };
   about: { workStyle: { eyebrow: string; title: string; paragraphs: readonly string[] } };
+  /** Home, above the services section (client, 17.12.2026): small line, big figure, small line centred under it. */
+  home: { reach: { before: string; value: string; after: string } };
 };
 
 const all: Record<Locale, PageExtras> = { ro: roExtra, en: enExtra, es: esExtra };

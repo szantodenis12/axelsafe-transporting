@@ -1,3 +1,4 @@
+import { getExtras } from "@/content/copy/extras";
 import { factL } from "@/content/facts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -86,6 +87,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <ServicesPreview
         t={t.services}
         cardCta={t.services.cardCta}
+        reach={getExtras(locale).home.reach}
         cards={t.services.cards.map((c, i) => ({
           title: c.title,
           text: c.text,

@@ -30,4 +30,7 @@ export const esExtra: PageExtras = {
       ],
     },
   },
+  home: {
+    reach: { before: "Junto con nuestros más de 30 socios, cada mes recorremos más de", value: "1 millón de km", after: "por las rutas europeas." },
+  },
 };

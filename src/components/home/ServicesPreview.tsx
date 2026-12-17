@@ -1,3 +1,4 @@
+import { ReachStat } from "./ReachStat";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -12,14 +13,22 @@ export function ServicesPreview({
   t,
   cards,
   cardCta,
+  reach,
 }: {
   t: { eyebrow: string; title: string; text: string };
   cards: Card[];
   cardCta: string;
+  /** optional "1 million km" figure that opens the section (fills the gap after the approach section) */
+  reach?: { before: string; value: string; after: string };
 }) {
   return (
-    <section className="section-y relative band-soft">
+    <section className={`section-y relative band-soft ${reach ? "!pt-2 md:!pt-4" : ""}`}>
       <div className="wrap">
+        {reach ? (
+          <div className="mb-[clamp(72px,9vw,140px)]">
+            <ReachStat {...reach} />
+          </div>
+        ) : null}
         <div className="grid-12 gap-y-8">
           <Reveal className="col-span-12 lg:col-span-8" data-speed="0.05">
             <MobileEyebrow>{t.eyebrow}</MobileEyebrow>

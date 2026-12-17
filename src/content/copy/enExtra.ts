@@ -30,4 +30,7 @@ export const enExtra: PageExtras = {
       ],
     },
   },
+  home: {
+    reach: { before: "Together with our 30+ partners, every month we cover more than", value: "1 million km", after: "on European routes." },
+  },
 };

@@ -30,4 +30,7 @@ export const roExtra: PageExtras = {
       ],
     },
   },
+  home: {
+    reach: { before: "Împreună cu cei peste 30 de parteneri, parcurgem lunar peste", value: "1 milion km", after: "pe rutele europene." },
+  },
 };
