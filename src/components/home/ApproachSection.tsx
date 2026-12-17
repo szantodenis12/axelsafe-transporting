@@ -31,6 +31,25 @@ const glyphs = [
     <path d="M16 32 C30 32 32 14 52 14 M16 32 H52 M16 32 C30 32 32 50 52 50" />
     <path d="M52 14v0M52 32v0M52 50v0" strokeWidth="6" strokeLinecap="round" strokeOpacity=".5" />
   </g>,
+  // More transport options: a search radius with options found on it
+  <g key="g4">
+    <circle cx="32" cy="32" r="22" strokeOpacity=".28" />
+    <circle cx="32" cy="32" r="12" strokeOpacity=".5" strokeDasharray="2 3" />
+    <circle cx="32" cy="32" r="2.5" />
+    <circle cx="49" cy="18" r="3.5" />
+    <circle cx="14" cy="40" r="3.5" />
+    <circle cx="41" cy="49" r="3.5" />
+    <path d="M34 30 L46.5 20.5" strokeDasharray="2 3" />
+  </g>,
+  // Quick replies: a stopwatch
+  <g key="g5">
+    <circle cx="32" cy="35" r="19" />
+    <path d="M28 10h8M32 10v6" />
+    <path d="M47 18l3-3" strokeOpacity=".5" />
+    <path d="M32 35 L32 24" />
+    <path d="M32 35 L40 39" strokeOpacity=".5" />
+    <path d="M32 18v3M49 35h-3M32 52v-3M15 35h3" strokeOpacity=".28" />
+  </g>,
 ];
 
 export function ApproachSection({
