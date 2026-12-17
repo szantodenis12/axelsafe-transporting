@@ -65,13 +65,13 @@ export const companyData = {
   businessHours: verified("24/7", "discovery call 10.11.2026: „non-stop, 24 din 24, 7 din 7”"),
   responseTime: verified("We usually reply to requests in under an hour.", "discovery call 10.11.2026: quote in 2–3 minutes once details are in, „sub o oră”"),
   languages: verified(["Romanian", "English", "Spanish"], "discovery call 10.11.2026"),
-  social: placeholder(
+  social: verified(
     [
       { network: "facebook", label: "Facebook", url: "https://www.facebook.com/axelsafetransporting" },
-      { network: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/company/axel-safe-transporting" },
-      { network: "instagram", label: "Instagram", url: "https://www.instagram.com/axelsafetransporting" },
+      { network: "instagram", label: "Instagram", url: "https://www.instagram.com/axelsafetransporting/" },
+      { network: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/company/axelsafetransporting" },
     ] as const,
-    "social pages not created yet (EDH scope: Facebook + LinkedIn) — replace with the real URLs or remove",
+    "client, 17.12.2026 (via Denis)",
   ),
 
   /* ───────────── Operations ───────────── */
