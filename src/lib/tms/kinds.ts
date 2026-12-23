@@ -120,6 +120,26 @@ export type CarrierData = PartnerBase & {
 export type VendorData = PartnerBase;
 
 export type LocationData = { company?: string; address: string; city: string; postalCode?: string; country: string; contact?: string; phone?: string; gps?: string; hours?: string; notes?: string };
+/* ───────────────────────── Rute ───────────────────────── */
+
+export type RoutePoint = { lat: number; lon: number; label?: string; locationId?: string };
+export type RouteProfile = { type: "truck"; weightT?: number; heightM?: number; hazmat?: boolean };
+export type RouteData = {
+  name: string;
+  /** Origine, puncte intermediare, destinație (minimum 2). */
+  points: RoutePoint[];
+  profile: RouteProfile;
+  /** Geometria rutei [lat, lon][] simplificată la cel mult 1500 de puncte. */
+  geometry?: [number, number][];
+  distanceKm?: number;
+  durationMin?: number;
+  provider?: string;
+  /** Calculată cu profil de autoturism (aproximativ). */
+  approximate?: boolean;
+  computedAt?: string;
+  notes?: string;
+};
+
 export type CustomsData = { name: string; address: string; city?: string; postalCode?: string; country?: string; phone?: string; email?: string; schedule?: string; code?: string };
 
 /* ───────────────────────── Orders & quotes ───────────────────────── */
@@ -221,7 +241,11 @@ export type OrderData = {
   client: PartyTerms;
   carrier: PartyTerms;
   vehicle: { truckType?: string; plate?: string; trailerPlate?: string; vehicleId?: string; driverName?: string; driverPhone?: string; notes?: string };
-  route?: { from?: string; to?: string; manual?: boolean; km?: number };
+  route?: { from?: string; to?: string; manual?: boolean; km?: number; kmEmpty?: number; kmLoaded?: number };
+  /** Ruta salvată (Rute) folosită pentru km și hartă. */
+  routeId?: string;
+  /** Poziție reală raportată (faza 2: din telefonul șoferului). */
+  lastPosition?: { lat: number; lon: number; at: string };
   cargo: Cargo[];
   stops: Stop[];
   extraCosts?: ExtraCost[];

@@ -5,11 +5,15 @@ import { Badge, DataTable, EmptyState, Kpi, PageHeader, Panel, qs, type Column }
 import { leadStats } from "@/lib/admin/data";
 import { computeAlerts, ALERT_TABS, type Alert, type AlertTab } from "@/lib/tms/alerts";
 import { fmtAgo, fmtByCurrency, fmtDate, fmtInt, fmtMoney, fmtNum } from "@/lib/tms/format";
-import { CURRENCIES, round2, type Currency, type OrderData, type OrderStatus } from "@/lib/tms/kinds";
+import { CURRENCIES, round2, type CarrierData, type Currency, type OrderData, type OrderStatus, type RouteData } from "@/lib/tms/kinds";
 import { tms } from "@/lib/tms/store";
 import type { TmsEvent, TmsKind } from "@/lib/tms/types";
 import { LEAD_TYPES } from "@/lib/leads/schema";
-import { addMonths, curOrder, diffDays, isOpen, isOverdue, loadDocs, loadRates, monthLabel, orderIn, remainingByCur, sumFin, todayIso, weekEnd, type Doc, type Fin } from "./rapoarte/_lib/core";
+import { nowMs } from "@/lib/tms/order-map";
+import { LiveMap } from "./_dashboard/LiveMap";
+import { TodayTrucks } from "./_dashboard/TodayTrucks";
+import { buildLiveOrders, buildTruckRows } from "./_dashboard/live";
+import { addDaysIso, addMonths, curOrder, diffDays, isOpen, isOverdue, loadDocs, loadRates, monthLabel, orderIn, remainingByCur, sumFin, todayIso, weekEnd, type Doc, type Fin } from "./rapoarte/_lib/core";
 import { MonthlyChart, type MonthPoint } from "./_dashboard/MonthlyChart";
 
 export const metadata: Metadata = { title: "Panou control" };
@@ -149,6 +153,8 @@ const eventHref = (e: TmsEvent) => {
   return base ? `${base}/${e.recordId}` : null;
 };
 
+const upcomingLabel = (upcoming: boolean, today: string) => (upcoming ? "Următoarele 3 zile" : `Ce face fiecare camion · ${fmtDate(today)}`);
+
 export default async function DashboardPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const { store, user } = await tms();
@@ -157,7 +163,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const rawCur = Array.isArray(sp.cur) ? sp.cur[0] : sp.cur;
   const cur: Currency = (CURRENCIES as readonly string[]).includes(rawCur ?? "") ? (rawCur as Currency) : "EUR";
 
-  const [orders, docs, alerts, clients, carriers, events, rates, leads] = await Promise.all([
+  const [orders, docs, alerts, clients, carriers, events, rates, leads, carrierRecs, routeRecs] = await Promise.all([
     store.all<OrderData>("order"),
     loadDocs(store),
     computeAlerts(store),
@@ -166,7 +172,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     store.recentEvents(12),
     loadRates(),
     leadStats().catch(() => null),
+    store.all<CarrierData>("carrier"),
+    store.all<RouteData>("route"),
   ]);
+
+  /* Live map + today on trucks */
+  const carrierNames = new Map(carrierRecs.map((c) => [c.id, c.data.name]));
+  const now = nowMs();
+  const liveOrders = buildLiveOrders(orders, new Map(routeRecs.map((r) => [r.id, r.data])), carrierNames, now);
+  const truckToday = buildTruckRows(orders, carrierNames, today, addDaysIso, now);
 
   /* KPIs */
   const live = orders.filter((o) => o.status !== "cancelled");
@@ -249,6 +263,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
         <Kpi icon={Truck} tone="blue" label="Transportatori" value={fmtInt(carriers.total)} href="/admin/transportatori" />
         <Kpi icon={AlertTriangle} tone={overdueAlerts ? "red" : alerts.length ? "amber" : "green"} label="Alerte" value={fmtInt(alerts.length)} hint={overdueAlerts ? `${overdueAlerts} depășite` : alerts.length ? "de urmărit" : "totul la zi"} href="/admin/alerte" />
       </section>
+
+      <Panel
+        className="mb-6"
+        title="Curse în desfășurare"
+        subtitle={`${liveOrders.length} ${liveOrders.length === 1 ? "cursă" : "curse"} pe hartă`}
+        actions={
+          <Link href="/admin/comenzi" className="text-[0.8125rem] text-ink-2 hover:text-ink">
+            Toate comenzile →
+          </Link>
+        }
+      >
+        {liveOrders.length ? <LiveMap orders={liveOrders} /> : <EmptyState icon={Truck} title="Nicio cursă în desfășurare" text="Comenzile active cu coordonate GPS la opriri apar aici." />}
+      </Panel>
+
+      <Panel className="mb-6" title="Azi pe camion" subtitle={upcomingLabel(truckToday.upcoming, today)} flush>
+        <TodayTrucks rows={truckToday.rows} upcoming={truckToday.upcoming} />
+      </Panel>
 
       <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Panel

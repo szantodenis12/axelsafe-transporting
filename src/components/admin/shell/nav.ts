@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   MapPin,
   Receipt,
+  Route,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -86,6 +87,16 @@ export const NAV: NavGroup[] = [
         children: [
           { href: "/admin/cmr/noua", label: "Adaugă CMR" },
           { href: "/admin/cmr", label: "Toate CMR-urile", not: ["/admin/cmr/noua"] },
+        ],
+      },
+      {
+        key: "routes",
+        href: "/admin/rute",
+        label: "Rute",
+        icon: Route,
+        children: [
+          { href: "/admin/rute/noua", label: "Adaugă rută" },
+          { href: "/admin/rute", label: "Toate rutele", not: ["/admin/rute/noua"] },
         ],
       },
     ],

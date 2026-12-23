@@ -104,6 +104,7 @@ export async function saveOrder(_prev: ActionState, fd: FormData): Promise<Actio
       client,
       carrier,
       vehicle,
+      routeId: str(fd, "routeId"),
       route: { ...existing?.data.route, from: route.from, to: route.to, km: (() => { const km = num(fd, "route.km"); return km != null && km > 0 ? Math.round(km) : undefined; })() },
       cargo: parseCargo(fd),
       stops,

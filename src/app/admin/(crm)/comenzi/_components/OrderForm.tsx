@@ -24,6 +24,7 @@ import {
 } from "@/lib/tms/kinds";
 import { saveOrder } from "../actions";
 import { CargoEditor, StopsEditor } from "./Editors";
+import { RouteKm } from "./RouteKm";
 import { numStr, type FormOptions, type PartnerOption } from "./shared";
 
 type PartyState = {
@@ -265,9 +266,15 @@ export function OrderForm({ id, number, status, initial, options, forwarderId, l
       )}
 
       <FormSection title="Informații vehicul">
-        <Field label="Kilometri traseu" name="route.km" hint="Opțional; apare în lista de comenzi." className="col-span-12 sm:col-span-6 md:col-span-3">
-          <input id="route.km" name="route.km" defaultValue={initial.route?.km ?? ""} inputMode="numeric" className="a-input" placeholder="ex. 2.150" />
-        </Field>
+        <RouteKm
+          routes={options.routes ?? []}
+          initialRouteId={initial.routeId}
+          initialKm={initial.route?.km}
+          rates={[
+            ...(client.rateMode === "per_km" ? [{ label: "Preț client", price: parseNumber(client.price), currency: client.currency }] : []),
+            ...(!own && carrier.rateMode === "per_km" ? [{ label: "Cost transportator", price: parseNumber(carrier.price), currency: carrier.currency }] : []),
+          ]}
+        />
         <Field label="Tip camion" name="vehicle.truckType" className="col-span-12 sm:col-span-6 md:col-span-3">
           <input id="vehicle.truckType" name="vehicle.truckType" list="truck-types" value={truckType} onChange={(e) => setTruckType(e.target.value)} className="a-input" />
           <datalist id="truck-types">

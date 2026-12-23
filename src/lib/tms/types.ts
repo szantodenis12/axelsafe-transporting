@@ -19,6 +19,7 @@ export type TmsKind =
   | "carrier" // Transportatori
   | "vendor" // Furnizori
   | "location" // Locații salvate
+  | "route" // Rute (hartă + km)
   | "customs" // Puncte vamale
   | "vehicle" // Flotă
   | "driver" // Șoferi / angajați

@@ -1,16 +1,17 @@
 /** Server-side loader for the pickers used by order / quote forms. */
-import { TRANSPORT_TYPES, type CarrierData, type ClientData, type CustomsData, type LocationData, type SeriesDoc, type VehicleData } from "@/lib/tms/kinds";
+import { TRANSPORT_TYPES, type CarrierData, type ClientData, type CustomsData, type LocationData, type RouteData, type SeriesDoc, type VehicleData } from "@/lib/tms/kinds";
 import { getNomenclatures, peekDocNumber, seriesFor } from "@/lib/tms/settings";
 import type { TmsStore } from "@/lib/tms/types";
 import { toPartnerOption, type FormOptions } from "./shared";
 
 export async function loadFormOptions(store: TmsStore, doc: SeriesDoc): Promise<FormOptions> {
-  const [clients, carriers, vehicles, locations, customs, series, nom] = await Promise.all([
+  const [clients, carriers, vehicles, locations, customs, routes, series, nom] = await Promise.all([
     store.all<ClientData>("client"),
     store.all<CarrierData>("carrier"),
     store.all<VehicleData>("vehicle"),
     store.all<LocationData>("location"),
     store.all<CustomsData>("customs"),
+    store.all<RouteData>("route"),
     seriesFor(store, doc),
     getNomenclatures(store),
   ]);
@@ -25,6 +26,7 @@ export async function loadFormOptions(store: TmsStore, doc: SeriesDoc): Promise<
       .map((l) => ({ id: l.id, label: l.title ?? `${l.data.address}, ${l.data.city}`, data: l.data }))
       .sort((a, b) => a.label.localeCompare(b.label, "ro")),
     customs: customs.map((c) => ({ id: c.id, label: c.data.name + (c.data.city ? ` — ${c.data.city}` : "") })),
+    routes: routes.map((r) => ({ id: r.id, label: r.data.name, distanceKm: r.data.distanceKm })).sort((a, b) => a.label.localeCompare(b.label, "ro")),
     series: await Promise.all(
       series.map(async (s) => ({
         name: s.name,

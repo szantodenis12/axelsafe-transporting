@@ -20,6 +20,7 @@ export type PartnerOption = {
 };
 export type VehicleOption = { id: string; plate: string; type?: string; ownerId?: string };
 export type LocationOption = { id: string; label: string; data: LocationData };
+export type RouteOption = { id: string; label: string; distanceKm?: number };
 export type CustomsOption = { id: string; label: string };
 export type SeriesOption = { name: string; label: string; transportType?: string; number: string };
 
@@ -46,6 +47,7 @@ export type FormOptions = {
   vehicles: VehicleOption[];
   locations: LocationOption[];
   customs: CustomsOption[];
+  routes?: RouteOption[];
   series: SeriesOption[];
   cargoTypes: string[];
   packaging: string[];

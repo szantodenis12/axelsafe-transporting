@@ -9,6 +9,7 @@ import { SetariTabs } from "../SetariTabs";
 export const metadata: Metadata = { title: "Stare sistem" };
 
 const KIND_LABEL: Record<TmsKind, string> = {
+  route: "Rute",
   quote: "Cotații",
   order: "Comenzi",
   cmr: "CMR",

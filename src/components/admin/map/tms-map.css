@@ -1,0 +1,29 @@
+/* Leaflet adjustments for the admin map (theme-aware, no external images). */
+.tms-map { position: relative; z-index: 0; isolation: isolate; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--a-line, rgba(128, 128, 128, 0.25)); background: var(--a-panel, #1c2430); }
+.tms-map .leaflet-container { width: 100%; height: 100%; font: inherit; background: var(--a-panel, #1c2430); }
+.tms-map .leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--a-panel, #fff) 80%, transparent); color: var(--ink-2, inherit); }
+.tms-map .leaflet-control-attribution a { color: inherit; text-decoration: underline; }
+.tms-map .leaflet-bar a { background: var(--a-panel, #fff); color: var(--ink, inherit); border-color: var(--a-line, #ccc); }
+.tms-map .leaflet-popup-content-wrapper, .tms-map .leaflet-popup-tip { background: var(--a-panel, #fff); color: var(--ink, #111); }
+.tms-map .leaflet-popup-content { margin: 10px 12px; font-size: 0.8125rem; line-height: 1.4; }
+.tms-map .leaflet-popup-content a { color: var(--tone-blue-fg, #2a62b6); text-decoration: underline; }
+.tms-map .tms-pop-title { font-weight: 600; display: block; }
+.tms-map .tms-pop-line { display: block; opacity: 0.8; }
+.tms-map .tms-pin { display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--c, #2a62b6); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); font: 600 11px/1 system-ui, sans-serif; width: 24px; height: 24px; }
+.tms-map .tms-pin svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tms-map .tms-pin-truck { width: 30px; height: 30px; border-radius: 8px; }
+.tms-map .tms-pin-truck svg { width: 17px; height: 17px; }
+.tms-map .tms-pin-waypoint { cursor: grab; }
+.tms-map .tms-pin-live { outline: 3px solid color-mix(in srgb, var(--c, #2a62b6) 45%, transparent); }
+.tms-map .leaflet-marker-icon:focus-visible .tms-pin { outline: 3px solid #fff; }
+@media (max-width: 480px) { .tms-map .leaflet-control-attribution { max-width: 70%; } }
+.tms-map .tms-line-blue { stroke: var(--tone-blue-solid); }
+.tms-map .tms-line-green { stroke: var(--tone-green-solid); }
+.tms-map .tms-line-amber { stroke: var(--tone-amber-solid); }
+.tms-map .tms-line-red { stroke: var(--tone-red-solid); }
+.tms-map .tms-line-violet { stroke: var(--tone-violet-solid); }
+.tms-map .tms-line-teal { stroke: var(--tone-teal-solid); }
+.tms-map .tms-line-grey { stroke: var(--tone-grey-solid); }
+
+/* dark theme: invert the OSM tiles into a navy-grey map (no third-party dark basemap / API key needed) */
+html[data-theme="dark"] .tms-map .leaflet-tile-pane { filter: invert(1) hue-rotate(195deg) brightness(0.92) contrast(0.88) saturate(0.55); }

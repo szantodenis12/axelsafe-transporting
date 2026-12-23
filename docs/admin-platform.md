@@ -58,3 +58,12 @@ Tones: blue | green | amber | red | violet | teal | grey. Check both themes ment
   and mention it in your report.
 - Do not start dev servers or browsers. Type-check with `npx tsc --noEmit` and fix only errors in your own files.
 - Do not commit. Do not touch `.env*`, `supabase/`, or the public website.
+
+## Rute / routing
+`/admin/rute` (kind `route`), `src/lib/tms/routing.ts` (server-only), `src/components/admin/map/TmsMap.tsx` (Leaflet). Provider priority, from env vars:
+1. `VALHALLA_URL` — self-hosted Valhalla (open source, no key), costing `truck` → provider `valhalla`.
+2. `ORS_API_KEY` and/or `ORS_BASE_URL` — OpenRouteService `driving-hgv` → provider `ors`. `ORS_BASE_URL` defaults to `https://api.heigit.org/openrouteservice`;
+   with a self-hosted ORS the key is optional (Authorization header only when `ORS_API_KEY` is set).
+3. Nothing set — public OSRM demo (car profile, `approximate: true`) → provider `osrm-demo`. Not for production load.
+`HERE_API_KEY` is reserved, not implemented. Keys never reach the client: routes are computed in server actions (`rute/actions.ts`).
+Orders: `routeId`, `route.km`; dashboard map + "Azi pe camion" in `(crm)/_dashboard/`; `OrderData.lastPosition` is filled in phase 2 (driver phone).
