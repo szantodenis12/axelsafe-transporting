@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { tms } from "@/lib/tms/store";
-import { bool, clean, guard, int, isIsoDate, num, req, str, type ActionState } from "@/lib/tms/forms";
+import { all, bool, clean, guard, int, isIsoDate, num, req, str, type ActionState } from "@/lib/tms/forms";
 import { CURRENCIES, OWNERSHIP, VEHICLE_STATUS, today, type CarrierData, type ExpenseData, type MaintenancePlan, type OdometerReading, type OrderData, type VehicleData } from "@/lib/tms/kinds";
 import { DRIVEN_STATUS, estimateOdometer } from "@/lib/tms/fleet";
 import { fmtInt } from "@/lib/tms/format";
+import { driverFields } from "@/lib/tms/vehicle-drivers";
 import { deleteAlertRow, normPlate, readUpload, saveAlertRow, toggleAlertRow } from "./shared";
 
 const FUELS = ["Diesel", "Benzină", "Hibrid", "Electric"] as const;
@@ -36,7 +37,7 @@ export async function saveVehicle(_prev: ActionState, fd: FormData): Promise<Act
     const fields = {
       ownerId: owner ? owner.id : undefined,
       ownerName: owner?.data.name,
-      driverId: str(fd, "driverId"),
+      ...driverFields(all(fd, "driverIds")),
       ownership: ownership && ownership in OWNERSHIP ? (ownership as keyof typeof OWNERSHIP) : undefined,
       status: statusKey as keyof typeof VEHICLE_STATUS,
       make,

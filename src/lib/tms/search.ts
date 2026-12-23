@@ -12,7 +12,7 @@ export function normalise(v: string): string {
 }
 
 /** Driver GPS pings: high-frequency telemetry, kept out of the search text and the change history. */
-const TELEMETRY_KEYS = new Set(["lastPosition", "positions"]);
+const TELEMETRY_KEYS = new Set(["lastPosition", "positions", "eta", "geo"]);
 
 /** Every string/number leaf of data (depth ≤ 4), plus number + title, normalised. Max 4000 chars. */
 export function searchText(rec: { number?: string | null; title?: string | null; data: unknown }): string {

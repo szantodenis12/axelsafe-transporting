@@ -426,11 +426,12 @@ type UserRow = {
   role: UserRole;
   password_hash: string;
   active: boolean;
+  owner?: boolean | null;
   created_at: string;
   last_login_at: string | null;
 };
 
-const USER_PUBLIC = "id,name,email,role,active,created_at,last_login_at";
+const USER_PUBLIC = "id,name,email,role,active,owner,created_at,last_login_at";
 
 const rowToUser = (r: Omit<UserRow, "password_hash">): AdminUser => ({
   id: r.id,
@@ -438,6 +439,7 @@ const rowToUser = (r: Omit<UserRow, "password_hash">): AdminUser => ({
   email: r.email,
   role: r.role,
   active: r.active,
+  owner: r.owner === true,
   createdAt: r.created_at,
   lastLoginAt: r.last_login_at ?? undefined,
 });
@@ -486,6 +488,7 @@ export class SupabaseUserRepository implements UserRepository {
           role: input.role,
           password_hash: input.passwordHash,
           active: input.active ?? true,
+          ...(input.owner === undefined ? {} : { owner: input.owner }),
         },
         { onConflict: "email" },
       )

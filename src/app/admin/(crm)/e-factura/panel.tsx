@@ -9,11 +9,11 @@ import { disconnectAnaf, refreshInvoiceStatus, sendInvoice, validateInvoice } fr
 const DAY = 86_400_000;
 
 /** Per-invoice buttons: Validează la ANAF, Trimite în SPV, Verifică status, Descarcă XML. */
-export function InvoiceEfacturaButtons({ id, d, showXml = true }: { id: string; d: Pick<InvoiceData, "efactura">; showXml?: boolean }) {
-  const canSend = d.efactura === "not_validated" || d.efactura === "invalid";
+export function InvoiceEfacturaButtons({ id, d, showXml = true, readOnly = false }: { id: string; d: Pick<InvoiceData, "efactura">; showXml?: boolean; /** locked invoice + non-owner: no validate / send */ readOnly?: boolean }) {
+  const canSend = !readOnly && (d.efactura === "not_validated" || d.efactura === "invalid");
   return (
     <div className="flex flex-wrap gap-1.5">
-      {d.efactura !== "exempt" ? (
+      {d.efactura !== "exempt" && !readOnly ? (
         <ActionButton action={validateInvoice} fields={{ id }} className="a-btn a-btn-sm" title="Verifică factura la validatorul public ANAF, fără să o trimită">
           <ShieldCheck size={14} /> Validează la ANAF
         </ActionButton>

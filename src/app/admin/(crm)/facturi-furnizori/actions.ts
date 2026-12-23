@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { tms } from "@/lib/tms/store";
 import { clean, guard, int, isIsoDate, num, req, rowNum, rowStr, rows, str, type ActionState } from "@/lib/tms/forms";
 import { PAYMENT_METHODS, addDays, round2, simpleTotals, type Currency, type PaymentMethod, type VendorData, type VendorInvoiceData } from "@/lib/tms/kinds";
+import { assertUnlocked } from "@/lib/tms/lock";
 import { addPaymentTo, getOfKind, removePaymentFrom, saveUpload } from "../facturi/lib";
 
 const oneOf = <T extends string>(v: string | undefined, allowed: readonly T[], fallback: T): T => (v && (allowed as readonly string[]).includes(v) ? (v as T) : fallback);
@@ -17,7 +18,7 @@ const positive = (n: number | undefined) => (n != null && n > 0 ? n : undefined)
 
 export async function saveVendorInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = str(fd, "id");
     const fieldErrors: Record<string, string> = {};
     const partnerId = req(fd, "partnerId");
@@ -60,6 +61,7 @@ export async function saveVendorInvoice(_prev: ActionState, fd: FormData): Promi
     const file = fd.get("file");
     if (id) {
       const old = await getOfKind<VendorInvoiceData>(store, id, "vendor_invoice", "Factura");
+      assertUnlocked(user, "vendor_invoice", old);
       const up = await saveUpload(store, id, file);
       const paid = old.data.paid;
       const status = paid <= 0.005 ? "unpaid" : paid >= totals.total - 0.005 ? "paid" : "partial";
@@ -77,8 +79,9 @@ export async function saveVendorInvoice(_prev: ActionState, fd: FormData): Promi
 
 export async function payVendorInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const rec = await getOfKind<VendorInvoiceData>(store, req(fd, "id"), "vendor_invoice", "Factura");
+    assertUnlocked(user, "vendor_invoice", rec);
     const date = str(fd, "date");
     if (!isIsoDate(date)) return { error: "Alege data plății." };
     const status = await addPaymentTo(store, actor, rec, "vendor_invoice", { date: date as string, amount: num(fd, "amount") ?? 0, method: oneOf(str(fd, "method"), Object.keys(PAYMENT_METHODS) as PaymentMethod[], "transfer"), note: str(fd, "note") });
@@ -89,8 +92,9 @@ export async function payVendorInvoice(_prev: ActionState, fd: FormData): Promis
 
 export async function deleteVendorPayment(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const rec = await getOfKind<VendorInvoiceData>(store, req(fd, "id"), "vendor_invoice", "Factura");
+    assertUnlocked(user, "vendor_invoice", rec);
     await removePaymentFrom(store, actor, rec, req(fd, "paymentId"));
     refresh(rec.id);
     return { ok: true, message: "Plata a fost ștearsă." };
@@ -99,8 +103,9 @@ export async function deleteVendorPayment(_prev: ActionState, fd: FormData): Pro
 
 export async function uploadVendorFile(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const rec = await getOfKind<VendorInvoiceData>(store, req(fd, "id"), "vendor_invoice", "Factura");
+    assertUnlocked(user, "vendor_invoice", rec);
     const up = await saveUpload(store, rec.id, fd.get("file"));
     if (!up) return { error: "Alege un fișier." };
     await store.update<VendorInvoiceData>(rec.id, { data: { file: up } }, actor, { action: "file", message: up.name });
@@ -111,8 +116,9 @@ export async function uploadVendorFile(_prev: ActionState, fd: FormData): Promis
 
 export async function archiveVendorInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const rec = await getOfKind<VendorInvoiceData>(store, req(fd, "id"), "vendor_invoice", "Factura");
+    assertUnlocked(user, "vendor_invoice", rec);
     if (rec.data.paid > 0) return { error: "Factura are plăți înregistrate. Șterge-le întâi." };
     await store.update(rec.id, { archived: true }, actor);
     refresh();

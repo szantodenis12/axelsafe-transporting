@@ -4,9 +4,16 @@ import { FileWarning, Plus, ReceiptText, Truck } from "lucide-react";
 import { Badge, DataTable, EmptyState, FilterBar, FilterSelect, PageHeader, Pagination, Panel, StatRow, qs, type Column } from "@/components/admin/kit";
 import { ActionForm, AutoSubmitSelect } from "@/components/admin/kit/client";
 import { fmtByCurrency, fmtDate, fmtMoney, sumByCurrency } from "@/lib/tms/format";
-import { ORDER_STATUS, TRANSPORT_TYPES, orderMargin, type CarrierData, type ClientData, type OrderData } from "@/lib/tms/kinds";
+import { ORDER_STATUS, TRANSPORT_TYPES, orderMargin, type RouteData, type CarrierData, type ClientData, type OrderData, type VehicleData } from "@/lib/tms/kinds";
+import { normPlate, orderPlates, plateMatches } from "@/lib/tms/plates";
+import { isLocked } from "@/lib/tms/lock";
+import { searchText, normalise } from "@/lib/tms/search";
+import { TripProgressBar } from "@/components/admin/TripProgressBar";
+import { LockIcon } from "@/components/admin/LockNotice";
 import { tms } from "@/lib/tms/store";
 import type { TmsRecord } from "@/lib/tms/types";
+import { nowMs } from "@/lib/tms/order-map";
+import { computeProgress, TRIP_STATUS_TONE } from "@/lib/tms/progress";
 import { setOrderStatus } from "./actions";
 
 export const metadata: Metadata = { title: "Comenzi" };
@@ -27,6 +34,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
   const carrierId = one(sp.carrier);
   const from = one(sp.from);
   const to = one(sp.to);
+  const plateQ = one(sp.plate).slice(0, 30);
   const page = Math.max(1, Number(one(sp.page)) || 1);
   const { store } = await tms();
 
@@ -34,16 +42,36 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
   if (type) where.transportType = type;
   if (clientId) where.clientId = clientId;
   if (carrierId) where.carrierId = carrierId;
-  const [{ rows: found }, clients, carriers] = await Promise.all([
-    store.list<OrderData>("order", { search: q || undefined, status: status || undefined, where: Object.keys(where).length ? where : undefined, limit: 10_000, order: "created_desc" }),
+  const [{ rows: found }, clients, carriers, vehicles] = await Promise.all([
+    // free-text search is applied below (so plates match regardless of spaces / dashes)
+    store.list<OrderData>("order", { status: status || undefined, where: Object.keys(where).length ? where : undefined, limit: 10_000, order: "created_desc" }),
     store.all<ClientData>("client"),
     store.all<CarrierData>("carrier"),
+    store.all<VehicleData>("vehicle"),
   ]);
+  const vehiclePlate = new Map(vehicles.map((v) => [v.id, v.data.plate]));
+  const terms = q ? normalise(q).split(" ").filter(Boolean) : [];
+  const qPlate = normPlate(q);
   const rowsAll = found
     .filter((o) => (!from || o.data.date >= from) && (!to || o.data.date <= to))
+    .filter((o) => !plateQ || plateMatches(orderPlates(o.data, vehiclePlate), plateQ))
+    .filter((o) => {
+      if (!terms.length) return true;
+      const hay = searchText(o);
+      if (terms.every((t) => hay.includes(t))) return true;
+      // "cj85sjz" / "CJ-85-SJZ" typed in the main box still finds the plate
+      return qPlate.length >= 3 && orderPlates(o.data, vehiclePlate).some((pl) => pl.includes(qPlate));
+    })
     .sort((a, b) => (b.data.date.localeCompare(a.data.date) || (b.number ?? "").localeCompare(a.number ?? "", "ro", { numeric: true })));
   const total = rowsAll.length;
   const rows = rowsAll.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  // % done for in-transit orders of this page (saved route geometry when there is one; cached live ETA is not refreshed here)
+  const transit = rows.filter((o) => (o.status === "in_progress" || o.status === "loaded") && o.data.lastPosition);
+  const routeIds = [...new Set(transit.map((o) => o.data.routeId).filter((x): x is string => !!x))];
+  const routeById = new Map((routeIds.length ? await store.getMany<RouteData>(routeIds) : []).filter((r) => r.kind === "route").map((r) => [r.id, r.data]));
+  const nowTs = nowMs();
+  const progressById = new Map(transit.flatMap((o) => { const route = o.data.routeId ? routeById.get(o.data.routeId) : undefined; const p = computeProgress({ d: o.data, geometry: route?.geometry, route, now: nowTs }); return p ? [[o.id, p] as const] : []; }));
 
   const clientName = new Map(clients.map((c) => [c.id, c.data.name]));
   const carrierName = new Map(carriers.map((c) => [c.id, c.data.name]));
@@ -53,7 +81,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
   const profit = sumByCurrency(rowsAll.filter((o) => o.status !== "cancelled").flatMap((o) => { const m = orderMargin(o.data); return m ? [{ amount: m.margin, currency: m.currency }] : []; }));
 
   const columns: Column<TmsRecord<OrderData>>[] = [
-    { key: "nr", label: "Nr.", render: (r) => <Link href={`/admin/comenzi/${r.id}`} className="row-link whitespace-nowrap">{r.number}</Link> },
+    { key: "nr", label: "Nr.", render: (r) => <Link href={`/admin/comenzi/${r.id}`} className="row-link whitespace-nowrap">{r.number}{isLocked("order", r) ? <> <LockIcon /></> : null}</Link> },
     { key: "ref", label: "Ref. client", hideBelow: "lg", render: (r) => <span className="muted">{r.data.clientRef ?? "—"}</span> },
     { key: "type", label: "Tip transport", hideBelow: "xl", render: (r) => <span className="muted whitespace-nowrap">{TRANSPORT_TYPES[r.data.transportType]}</span> },
     {
@@ -69,6 +97,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
               </option>
             ))}
           </AutoSubmitSelect>
+          {progressById.get(r.id) ? (
+            <span className="mt-1 flex items-center gap-2 text-[0.75rem] text-ink-3" title="Parcurs din cursă (GPS)">
+              <span className="tabular">{progressById.get(r.id)!.pct}%</span>
+              <TripProgressBar pct={progressById.get(r.id)!.pct} tone={progressById.get(r.id)!.status ? TRIP_STATUS_TONE[progressById.get(r.id)!.status!] : "blue"} className="!h-1 w-16" />
+            </span>
+          ) : null}
         </ActionForm>
       ),
     },
@@ -122,6 +156,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
           <FilterSelect name="type" value={type} label="Tip transport" options={TRANSPORT_TYPES} />
           <FilterSelect name="client" value={clientId} label="Client" options={clients.map((c) => [c.id, c.data.name] as [string, string])} />
           <FilterSelect name="carrier" value={carrierId} label="Transportator" options={carriers.map((c) => [c.id, c.data.name] as [string, string])} />
+          <input type="search" name="plate" defaultValue={plateQ} placeholder="Nr. auto / remorcă" className="a-input a-input-sm w-[160px]" aria-label="Nr. auto (camion sau remorcă)" autoCapitalize="characters" />
           <label className="flex items-center gap-1.5 text-[0.8125rem] text-ink-3">
             De la
             <input type="date" name="from" defaultValue={from} className="a-input a-input-sm w-auto" />
@@ -138,7 +173,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
           empty={
             <EmptyState
               icon={Truck}
-              title={q || status || type || clientId || carrierId || from || to ? "Nicio comandă găsită" : "Nicio comandă încă"}
+              title={q || plateQ || status || type || clientId || carrierId || from || to ? "Nicio comandă găsită" : "Nicio comandă încă"}
               text="Adaugă prima comandă sau transform o cotație în comandă."
               action={
                 <Link href="/admin/comenzi/noua" className="a-btn a-btn-primary">

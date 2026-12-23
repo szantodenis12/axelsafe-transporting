@@ -7,6 +7,8 @@ import { ActionButton } from "@/components/admin/kit/client";
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/tms/format";
 import { round2, today, type VehicleData, type VendorInvoiceData } from "@/lib/tms/kinds";
 import { tms } from "@/lib/tms/store";
+import { canModify } from "@/lib/tms/lock";
+import { LockNotice } from "@/components/admin/LockNotice";
 import { FilePanel, PayForm, PaymentsPanel } from "../../facturi/payable";
 import { archiveVendorInvoice, deleteVendorPayment, payVendorInvoice, uploadVendorFile } from "../actions";
 
@@ -14,10 +16,11 @@ export const metadata: Metadata = { title: "Factură furnizor" };
 
 export default async function VendorInvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { store } = await tms();
+  const { store, user } = await tms();
   const rec = await store.get<VendorInvoiceData>(id);
   if (!rec || rec.kind !== "vendor_invoice") notFound();
   const d = rec.data;
+  const readOnly = !canModify(user, "vendor_invoice", rec);
   const [events, vehicle] = await Promise.all([store.events(id), d.vehicleId ? store.get<VehicleData>(d.vehicleId) : Promise.resolve(null)]);
   const remaining = round2(d.totals.total - d.paid);
   const late = remaining > 0.005 && d.dueDate < today();
@@ -31,11 +34,12 @@ export default async function VendorInvoicePage({ params }: { params: Promise<{ 
         crumbs={[{ href: "/admin/facturi-furnizori", label: "Facturi furnizori" }, { label: d.invoiceNumber }]}
         actions={
           <>
-            <Link href={`/admin/facturi-furnizori/${id}/editare`} className="a-btn"><Pencil size={15} /> Editare</Link>
-            {d.paid <= 0 ? <ActionButton action={archiveVendorInvoice} fields={{ id }} confirm="Ștergi factura?" className="a-btn a-btn-danger"><Trash2 size={15} /> Șterge</ActionButton> : null}
+            {readOnly ? null : <Link href={`/admin/facturi-furnizori/${id}/editare`} className="a-btn"><Pencil size={15} /> Editare</Link>}
+            {d.paid <= 0 && !readOnly ? <ActionButton action={archiveVendorInvoice} fields={{ id }} confirm="Ștergi factura?" className="a-btn a-btn-danger"><Trash2 size={15} /> Șterge</ActionButton> : null}
           </>
         }
       />
+      <LockNotice kind="vendor_invoice" rec={rec} isOwner={user.isOwner} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <Panel title="Informații factură">
@@ -74,15 +78,15 @@ export default async function VendorInvoicePage({ params }: { params: Promise<{ 
               <StatRow strong label="Rest de plată" value={fmtMoney(remaining, d.currency)} />
             </div>
           </Panel>
-          <PaymentsPanel id={id} d={d} deleteAction={deleteVendorPayment} />
+          <PaymentsPanel id={id} d={d} deleteAction={deleteVendorPayment} readOnly={readOnly} />
         </div>
         <div className="min-w-0 space-y-6">
-          {remaining > 0.005 ? (
+          {remaining > 0.005 && !readOnly ? (
             <Panel title="Plătește cheltuiala">
               <PayForm id={id} d={d} action={payVendorInvoice} />
             </Panel>
           ) : null}
-          <FilePanel id={id} file={d.file} action={uploadVendorFile} title="Factura (document)" />
+          <FilePanel id={id} file={d.file} action={uploadVendorFile} title="Factura (document)" readOnly={readOnly} />
           <Panel title="Istoric">
             <EventLog events={events} fieldLabels={{ status: "Status", paid: "Plătit", payments: "Plăți", lines: "Rânduri", totals: "Totaluri", file: "Document" }} />
           </Panel>

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge, DataTable, EmptyState, PageHeader, Panel, StatusBadge, Tabs, qs, type Column } from "@/components/admin/kit";
 import { fmtDate } from "@/lib/tms/format";
-import { COUNTRIES, today, type OrderData, type Stop, type VehicleData } from "@/lib/tms/kinds";
+import { COUNTRIES, today, type CarrierData, type OrderData, type QuoteData, type Stop, type VehicleData } from "@/lib/tms/kinds";
+import { nowMs } from "@/lib/tms/order-map";
 import { tms } from "@/lib/tms/store";
 import type { TmsRecord } from "@/lib/tms/types";
 import { normPlate } from "../flota/shared";
+import { Timeline } from "./Timeline";
 
 export const metadata: Metadata = { title: "Planificator" };
 
@@ -24,13 +26,15 @@ const placeOf = (s: { city?: string; country?: string }) => [s.city, s.country &
 
 export default async function PlannerPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const tab = one(sp.tab) === "flota" ? "flota" : "calendar";
+  const t = one(sp.tab);
+  const tab = t === "flota" ? "flota" : t === "calendar" ? "calendar" : "timeline";
   const { store } = await tms();
   const orders = (await store.all<OrderData>("order")).filter((o) => o.status !== "cancelled");
   const todayIso = today();
 
   const tabs = [
-    { key: "calendar", label: "Calendar încărcări / descărcări", href: `/admin/planificator${qs(sp, { tab: undefined, month: undefined, day: undefined })}` },
+    { key: "timeline", label: "Camioane în timp", href: "/admin/planificator" },
+    { key: "calendar", label: "Calendar încărcări / descărcări", href: "/admin/planificator?tab=calendar" },
     { key: "flota", label: "Planificator flotă", href: "/admin/planificator?tab=flota" },
   ];
 
@@ -38,7 +42,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: SP }
     <>
       <PageHeader title="Planificator" subtitle="Ce se încarcă și se descarcă, și unde se eliberează fiecare vehicul." crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Planificator" }]} />
       <Tabs tabs={tabs} active={tab} />
-      {tab === "calendar" ? <CalendarTab sp={sp} orders={orders} todayIso={todayIso} /> : <FleetTab orders={orders} todayIso={todayIso} vehicles={await store.all<VehicleData>("vehicle")} />}
+      {tab === "timeline" ? (
+        <Timeline now={nowMs()} sp={sp} orders={orders} todayIso={todayIso} vehicles={await store.all<VehicleData>("vehicle")} carriers={await store.all<CarrierData>("carrier")} quotes={await store.all<QuoteData>("quote")} />
+      ) : tab === "calendar" ? (
+        <CalendarTab sp={sp} orders={orders} todayIso={todayIso} />
+      ) : (
+        <FleetTab orders={orders} todayIso={todayIso} vehicles={await store.all<VehicleData>("vehicle")} />
+      )}
     </>
   );
 }
@@ -70,7 +80,7 @@ function CalendarTab({ sp, orders, todayIso }: { sp: Record<string, string | str
   const cells: (number | null)[] = [...Array<null>(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
 
-  const link = (over: Record<string, string | undefined>) => `/admin/planificator${qs(sp, { tab: undefined, ...over })}`;
+  const link = (over: Record<string, string | undefined>) => `/admin/planificator${qs(sp, { tab: "calendar", ...over })}`;
   const totals = [...byDate.values()].flat();
   const loads = totals.filter((i) => i.kind === "load").length;
   const selected = day ? (byDate.get(day) ?? []) : [];

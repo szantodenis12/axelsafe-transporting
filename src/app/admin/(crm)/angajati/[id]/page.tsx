@@ -5,7 +5,8 @@ import { Archive, Pencil } from "lucide-react";
 import { Badge, DescList, EventLog, PageHeader, Panel, Tabs } from "@/components/admin/kit";
 import { ActionButton } from "@/components/admin/kit/client";
 import { fmtDate } from "@/lib/tms/format";
-import type { DriverData } from "@/lib/tms/kinds";
+import type { DriverData, VehicleData } from "@/lib/tms/kinds";
+import { vehicleDriverIds } from "@/lib/tms/vehicle-drivers";
 import { tms } from "@/lib/tms/store";
 import { AlertsManager } from "../../flota/AlertsManager";
 import { alertState, daysLabel } from "../../flota/shared";
@@ -28,6 +29,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
   const d = rec.data;
   const base = `/admin/angajati/${id}`;
   const events = tab === "istoric" ? await store.events(id) : [];
+  const vehicles = tab === "info" ? (await store.all<VehicleData>("vehicle")).filter((x) => vehicleDriverIds(x.data).includes(id)).sort((a, b) => a.data.plate.localeCompare(b.data.plate, "ro")) : [];
   const lic = d.licence;
   const licState = lic?.expiry ? alertState({ expiry: lic.expiry, daysBefore: 30 }) : null;
   return (
@@ -86,6 +88,23 @@ export default async function EmployeePage({ params, searchParams }: { params: P
               ]}
             />
           </Panel>
+          {d.type === "Șofer" || vehicles.length ? (
+            <Panel title="Vehicule asociate" className="lg:col-span-2">
+              {vehicles.length ? (
+                <ul className="flex flex-wrap gap-2">
+                  {vehicles.map((x) => (
+                    <li key={x.id}>
+                      <Link href={`/admin/flota/${x.id}`} className="a-btn a-btn-sm">
+                        {x.data.plate} · {x.data.make}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[0.875rem] text-ink-3">Niciun vehicul asociat. Alege șoferii în formularul vehiculului din Flotă.</p>
+              )}
+            </Panel>
+          ) : null}
           {d.notes ? (
             <Panel title="Observații" className="lg:col-span-2">
               <p className="whitespace-pre-wrap text-[0.9375rem] text-ink-2">{d.notes}</p>

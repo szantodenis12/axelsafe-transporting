@@ -13,6 +13,7 @@
     "admin:user": "tsx scripts/create-admin-user.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@supabase/supabase-js": "2.118.0",
     "fflate": "0.8.2",
     "gsap": "3.15.0",

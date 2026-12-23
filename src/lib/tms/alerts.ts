@@ -3,22 +3,20 @@
  * facturi clienți scadente/depășite, facturi transportatori de plătit, flotă (ITP, RCA …), angajați, parteneri (contracte, asigurare CMR, licență).
  * SERVER ONLY (takes a store).
  */
-import { distToPolylineKm, distToSegmentKm, haversineKm, type LatLon } from "./geo";
+import { haversineKm, type LatLon } from "./geo";
 import { DRIVEN_STATUS, estimateOdometer, planStatus } from "./fleet";
 import { fmtInt } from "./format";
 import { addDays, type CarrierData, type CarrierInvoiceData, type ClientData, type DriverData, type InvoiceData, type OrderData, type RouteData, type VehicleData } from "./kinds";
 import { gpsStops, stopTime } from "./order-map";
-import { nextUnload, plannedUnloadMs, tripEstimate } from "./trip";
+import { computeProgress } from "./progress";
+import { plannedUnloadMs } from "./trip";
 import type { TmsRecord, TmsStore } from "./types";
 
 /* Trip alert thresholds */
-const LATE_RISK_MIN = 60; // ETA after the plan by more than this → risk
 const POSITION_FRESH_H = 6; // a position older than this is stale
 const STOP_RADIUS_KM = 1; // "same place"
 const STOP_MIN_H = 3; // long stop
 const NEAR_STOP_KM = 5; // a stop this close to a load/unload point is normal
-const ROUTE_DEVIATION_KM = 30; // from the saved route geometry
-const LINE_DEVIATION_KM = 60; // from the straight line between the stops (no saved route)
 const HOUR = 3_600_000;
 
 export type AlertTab = "invoices" | "carrierInvoices" | "trips" | "fleet" | "drivers" | "carriers" | "clients";
@@ -44,7 +42,12 @@ export type Alert = {
   /** Zile până la dată (negativ = depășit). */
   days: number;
   href: string;
+  /** Stable identity of the alert (survives day changes); used to dedupe auto-created tasks. Filled by computeAlerts. */
+  key: string;
+  /** Responsible user of the record, when known (trip alerts: the order's forwarder). */
+  assignee?: { id?: string; name?: string };
 };
+type RawAlert = Omit<Alert, "key"> & { key?: string };
 
 const todayIso = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
 const diffDays = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
@@ -52,7 +55,7 @@ const diffDays = (from: string, to: string) => Math.round((Date.parse(`${to}T12:
 export async function computeAlerts(store: TmsStore, opts: { invoiceSoonDays?: number } = {}): Promise<Alert[]> {
   const today = todayIso();
   const soon = opts.invoiceSoonDays ?? 3;
-  const out: Alert[] = [];
+  const out: RawAlert[] = [];
   const [invoices, carrierInvoices, vehicles, drivers, carriers, clients] = await Promise.all([
     store.all<InvoiceData>("invoice"),
     store.all<CarrierInvoiceData>("carrier_invoice"),
@@ -131,11 +134,11 @@ export async function computeAlerts(store: TmsStore, opts: { invoiceSoonDays?: n
   }
 
   out.push(...(await tripAlerts(store, today)));
-  return out.sort((a, b) => a.days - b.days);
+  return out.map((a): Alert => ({ ...a, key: a.key ?? `${a.href}|${a.title}|${a.date}` })).sort((a, b) => a.days - b.days);
 }
 
 /** Maintenance plans (by km and / or months) of the fleet. Orders are loaded once, and only when some vehicle has a km plan. */
-async function maintenanceAlerts(store: TmsStore, vehicles: TmsRecord<VehicleData>[], today: string, out: Alert[]): Promise<void> {
+async function maintenanceAlerts(store: TmsStore, vehicles: TmsRecord<VehicleData>[], today: string, out: RawAlert[]): Promise<void> {
   const withPlans = vehicles.filter((v) => v.data.status !== "sold" && (v.data.maintenance?.length ?? 0) > 0);
   if (!withPlans.length) return;
   const needsKm = withPlans.some((v) => v.data.maintenance?.some((m) => m.everyKm));
@@ -157,6 +160,7 @@ async function maintenanceAlerts(store: TmsStore, vehicles: TmsRecord<VehicleDat
         date: dateBased ? (st.nextDate as string) : today,
         days: dateBased ? (st.remainingDays as number) : 0,
         href: `/admin/flota/${v.id}?tab=mentenanta`,
+        key: `maint:${v.id}:${plan.id}`,
       });
     }
   }
@@ -169,7 +173,7 @@ const fmtDur = (ms: number) => { const m = Math.round(ms / 60_000); return m >= 
 type OrderRec = TmsRecord<OrderData>;
 
 /** Trip alerts for active orders, computed on the fly. Routes are only loaded for orders that have a routeId. */
-async function tripAlerts(store: TmsStore, today: string): Promise<Alert[]> {
+async function tripAlerts(store: TmsStore, today: string): Promise<RawAlert[]> {
   const now = Date.now();
   const { rows } = await store.list<OrderData>("order", { status: ["pending", "in_progress", "loaded"], limit: 2000 });
   const orders: OrderRec[] = rows.filter((o) => {
@@ -182,7 +186,7 @@ async function tripAlerts(store: TmsStore, today: string): Promise<Alert[]> {
   const routeIds = [...new Set(orders.map((o) => o.data.routeId).filter((x): x is string => !!x))];
   const routes = new Map((routeIds.length ? await store.getMany<RouteData>(routeIds) : []).filter((r) => r.kind === "route").map((r) => [r.id, r.data]));
 
-  const out: Alert[] = [];
+  const out: RawAlert[] = [];
   for (const o of orders) {
     const d = o.data;
     const num = o.number ?? "Comandă";
@@ -193,7 +197,8 @@ async function tripAlerts(store: TmsStore, today: string): Promise<Alert[]> {
     const planned = plannedUnloadMs(d);
     const date = planned != null ? bucharest(planned).slice(0, 10) : today;
     const days = diffDays(today, date);
-    const push = (level: Alert["level"], badge: string, title: string) => out.push({ tab: "trips", level, badge, title, detail, date, days, href });
+    const push = (level: Alert["level"], badge: string, title: string) =>
+      out.push({ tab: "trips", level, badge, title, detail, date, days, href, key: `trip:${o.id}:${badge}`, assignee: d.forwarderName || d.forwarderId ? { id: d.forwarderId, name: d.forwarderName } : undefined });
 
     if (planned != null && now > planned) {
       push("overdue", "Întârziat", `Sosire întârziată: ${num} — descărcare planificată ${fmtDt(planned)}`);
@@ -204,9 +209,13 @@ async function tripAlerts(store: TmsStore, today: string): Promise<Alert[]> {
     const fresh = hasPos && now - lpAt < POSITION_FRESH_H * HOUR;
     const moving = o.status === "in_progress" || o.status === "loaded";
 
-    if (planned != null && now <= planned && fresh) {
-      const est = tripEstimate(d, now);
-      if (est && est.etaMs - planned > LATE_RISK_MIN * 60_000) push("soon", "Risc", `${num} · Risc de întârziere: ETA ${fmtDt(est.etaMs)}, planificat ${fmtDt(planned)}`);
+    // Progress / ETA share their numbers with the order page (progress.ts): route geometry when saved, else straight lines.
+    const geometry = d.routeId ? routes.get(d.routeId)?.geometry : undefined;
+    const prog = fresh ? computeProgress({ d, geometry, route: d.routeId ? routes.get(d.routeId) : null, now }) : null;
+
+    if (planned != null && now <= planned && prog && prog.marginMs != null && prog.status !== "on_time") {
+      const late = prog.status === "late";
+      push("soon", "Risc", `${num} · ${late ? "Sosire estimată după ora de descărcare" : "Risc de întârziere"}: ETA ${fmtDt(prog.etaMs)}, planificat ${fmtDt(planned)}${late ? ` (~${fmtDur(-prog.marginMs)} întârziere)` : ""}`);
     }
 
     if (moving && hasPos && !fresh) push("soon", "Fără semnal", `${num} · Fără poziție de ${Math.floor((now - lpAt) / HOUR)} ore`);
@@ -226,20 +235,9 @@ async function tripAlerts(store: TmsStore, today: string): Promise<Alert[]> {
       // Deviation: only once the truck is really under way (loaded, or the loading time has passed).
       const loadT = first ? stopTime(first) : null;
       if (o.status === "loaded" || (loadT != null && loadT < now)) {
-        const geometry = d.routeId ? routes.get(d.routeId)?.geometry : undefined;
-        let off: number | null = null;
-        let limit = ROUTE_DEVIATION_KM;
-        let what = "traseul planificat";
-        if (geometry && geometry.length >= 2) off = distToPolylineKm(here, geometry);
-        else {
-          const from = gpsStops(d.stops).find((g) => g.stop.kind === "load");
-          const to = nextUnload(d);
-          if (from && to) {
-            off = distToSegmentKm(here, from.pos, to.pos);
-            limit = LINE_DEVIATION_KM;
-            what = "linia dintre opriri";
-          }
-        }
+        const off = prog?.offKm ?? null;
+        const limit = prog?.offLimitKm ?? 0;
+        const what = geometry && geometry.length >= 2 ? "traseul planificat" : "linia dintre opriri";
         if (off != null && off > limit) push("overdue", "Abatere", `${num} · Abatere de la rută: ~${Math.round(off)} km față de ${what}`);
       }
     }

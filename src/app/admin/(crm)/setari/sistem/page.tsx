@@ -5,6 +5,8 @@ import { fmtDate } from "@/lib/tms/format";
 import { tms } from "@/lib/tms/store";
 import type { TmsKind } from "@/lib/tms/types";
 import { SetariTabs } from "../SetariTabs";
+import { AlertTasksCard } from "./AlertTasksCard";
+import { GpsAutoStatusCard } from "./GpsAutoStatusCard";
 
 export const metadata: Metadata = { title: "Stare sistem" };
 
@@ -105,6 +107,8 @@ export default async function SistemPage() {
           <StatRow label="E-mail (Resend)" value={<Badge tone={resend ? "green" : "amber"}>{resend ? "Configurat" : "Neconfigurat"}</Badge>} />
           <StatRow label="ANAF SPV (e-Factura, OAuth)" value={<Badge tone="grey">Neconectat</Badge>} />
         </Panel>
+        <AlertTasksCard store={store} />
+        <GpsAutoStatusCard store={store} />
         <Panel title="Înregistrări pe tipuri" className="lg:col-span-2">
           <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {counts.map(([k, n]) => (

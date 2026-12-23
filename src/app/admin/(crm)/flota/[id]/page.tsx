@@ -9,6 +9,7 @@ import { fmtByCurrency, fmtDate, fmtDateTime, fmtInt, fmtMoney, sumByCurrency } 
 import { OWNERSHIP, VEHICLE_ALERT_TYPES, VEHICLE_STATUS, routeLabel, today, type ExpenseData, type OrderData, type VehicleData, type VendorInvoiceData } from "@/lib/tms/kinds";
 import { addMonths, estimateOdometer, fuelFills, fuelStats, orderOnVehicle, planStatus, positionKm, sortedReadings } from "@/lib/tms/fleet";
 import { tms } from "@/lib/tms/store";
+import { vehicleDriverIds } from "@/lib/tms/vehicle-drivers";
 import type { TmsRecord } from "@/lib/tms/types";
 import { archiveVehicle, deleteVehicleAlert, deleteVehicleDoc, saveVehicleAlert, toggleVehicleAlert, uploadVehicleDoc } from "../actions";
 import { CostPerKmPanel } from "../../cheltuieli/CostPerKmPanel";
@@ -23,7 +24,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 const DOC_TYPES = ["CIV", "Certificat de înmatriculare", "Copie conformă", "Asigurare CMR", "Licență transport", "Altele"];
-const FIELD_LABELS: Record<string, string> = { plate: "Nr. înmatriculare", make: "Marcă / Model", status: "Status", ownerName: "Proprietar", driverId: "Șofer", type: "Tip", vin: "VIN", alerts: "Alerte", odometer: "Kilometraj", maintenance: "Mentenanță", files: "Documente", notes: "Observații" };
+const FIELD_LABELS: Record<string, string> = { plate: "Nr. înmatriculare", make: "Marcă / Model", status: "Status", ownerName: "Proprietar", driverIds: "Șoferi", driverId: "Șofer", type: "Tip", vin: "VIN", alerts: "Alerte", odometer: "Kilometraj", maintenance: "Mentenanță", files: "Documente", notes: "Observații" };
 
 export default async function VehiclePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
   const { id } = await params;
@@ -54,7 +55,8 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   const nowIso = today();
   const est = tab === "kilometraj" || tab === "mentenanta" ? estimateOdometer(rec, fleetOrders) : null;
   const events = tab === "istoric" ? await store.events(id) : [];
-  const driver = v.driverId && tab === "info" ? await store.get<{ name: string }>(v.driverId) : null;
+  const driverIds = vehicleDriverIds(v);
+  const drivers = driverIds.length && tab === "info" ? (await store.getMany<{ name: string }>(driverIds)).filter((x) => x.kind === "driver") : [];
 
   const tabs = [
     { key: "info", label: "Informații", href: base },
@@ -162,7 +164,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
                 { label: "Status", value: VEHICLE_STATUS[v.status] },
                 { label: "Tip proprietate", value: v.ownership ? OWNERSHIP[v.ownership] : undefined },
                 { label: "Proprietar", value: v.ownerId ? <Link href={`/admin/transportatori/${v.ownerId}`} className="row-link">{v.ownerName ?? "Transportator"}</Link> : v.ownerName },
-                { label: "Șofer implicit", value: v.driverId ? <Link href={`/admin/angajati/${v.driverId}`} className="row-link">{driver?.data.name ?? "Șofer"}</Link> : undefined },
+                { label: driverIds.length > 1 ? "Șoferi" : "Șofer", value: driverIds.length ? <span className="flex flex-wrap gap-x-3 gap-y-1">{driverIds.map((did) => <Link key={did} href={`/admin/angajati/${did}`} className="row-link">{drivers.find((x) => x.id === did)?.data.name ?? "Șofer"}</Link>)}</span> : undefined },
                 { label: "Următoarea expirare", value: next ? `${next.type} · ${fmtDate(next.expiry)}` : undefined },
               ]}
             />

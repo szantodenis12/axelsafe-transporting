@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Field, FormSection, SelectOptions } from "@/components/admin/kit";
 import { ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/client";
 import { OWNERSHIP, VEHICLE_STATUS, VEHICLE_TYPES, type VehicleData } from "@/lib/tms/kinds";
+import { vehicleDriverIds } from "@/lib/tms/vehicle-drivers";
 import { saveVehicle } from "./actions";
 
 export type Opt = { id: string; name: string; own?: boolean };
@@ -10,6 +11,7 @@ const EURO = ["Euro 3", "Euro 4", "Euro 5", "Euro 6", "EEV"];
 
 export function VehicleForm({ id, data, owners, drivers }: { id?: string; data?: Partial<VehicleData>; owners: Opt[]; drivers: Opt[] }) {
   const d = data ?? {};
+  const selectedDrivers = vehicleDriverIds(d);
   const types: string[] = [...VEHICLE_TYPES];
   if (d.type && !types.includes(d.type)) types.push(d.type);
   return (
@@ -57,16 +59,24 @@ export function VehicleForm({ id, data, owners, drivers }: { id?: string; data?:
             ))}
           </select>
         </Field>
-        <Field label="Șofer implicit" name="driverId" className="col-span-12 md:col-span-6">
-          <select id="driverId" name="driverId" defaultValue={d.driverId ?? ""} className="a-select">
-            <option value="">— fără șofer —</option>
-            {drivers.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <div className="col-span-12 md:col-span-6">
+          <fieldset className="m-0 min-w-0 border-0 p-0">
+            <legend className="a-field-label">Șoferi</legend>
+            {drivers.length ? (
+              <div className="flex flex-wrap gap-2">
+                {drivers.map((o) => (
+                  <label key={o.id} className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[0.875rem] text-ink-2 has-[:checked]:border-[var(--tone-blue-solid)] has-[:checked]:bg-[var(--tone-blue-bg)] has-[:checked]:text-[var(--tone-blue-fg)]">
+                    <input type="checkbox" name="driverIds" value={o.id} defaultChecked={selectedDrivers.includes(o.id)} className="a-check" />
+                    {o.name}
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[0.875rem] text-ink-3">Nu există șoferi în lista de angajați.</p>
+            )}
+            <p className="a-field-hint">Bifează toți șoferii care conduc acest camion (primul din listă rămâne șoferul principal).</p>
+          </fieldset>
+        </div>
       </FormSection>
 
       <FormSection title="Date tehnice">

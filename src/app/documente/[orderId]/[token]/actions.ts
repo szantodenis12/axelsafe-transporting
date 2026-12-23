@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { isAdminDemo } from "@/lib/admin/demo";
 import { clientIpFrom, hashIp, rateLimit } from "@/lib/leads/request-meta";
 import { ORDER_DOC_TYPES, type OrderData, type OrderDocType, type OrderFile } from "@/lib/tms/kinds";
+import { applyPositionToOrder } from "@/lib/tms/auto-status";
 import { getTmsStore } from "@/lib/tms/store";
 import { verifyUploadToken } from "@/lib/tms/upload-link";
 import { CARRIER_DOC_TYPES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, POSITION_MIN_GAP_MS, type PositionState, type UploadState } from "./shared";
@@ -89,8 +90,6 @@ export async function uploadCarrierDocs(orderId: string, token: string, _prev: U
   }
 }
 
-const MAX_POSITIONS = 300;
-const dayOf = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
 const posErr = (message: string): PositionState => ({ status: "error", message });
 
 /** Truck position from the driver's phone. Public (HMAC token), so everything is validated again here. */
@@ -114,18 +113,8 @@ export async function sendTruckPosition(orderId: string, token: string, input: {
     const order = await store.get<OrderData>(orderId);
     if (!order || order.kind !== "order" || order.archived) return posErr("Link invalid sau expirat. / Invalid or expired link.");
 
-    const at = new Date().toISOString();
-    const point = { lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, at, ...(acc !== undefined ? { accuracy: Math.round(acc) } : {}) };
-    const positions = [...(order.data.positions ?? []), point].slice(-MAX_POSITIONS);
-    const prev = order.data.lastPosition?.at;
-    // The history only gets an entry for the first position of the day; telemetry keys are ignored by the change diff.
-    const firstOfDay = !prev || dayOf(prev) !== dayOf(at);
-    await store.update<OrderData>(
-      orderId,
-      { data: { lastPosition: { ...point, source: "driver" }, positions } },
-      { id: null, name: UPLOADER },
-      firstOfDay ? { action: "note", message: "Prima poziție a zilei primită de la șofer (link QR)" } : undefined,
-    );
+    // Stores the position and applies the geofence status rules (auto-status.ts) — same entry point a GPS provider will use.
+    const { at } = await applyPositionToOrder(store, order, { lat, lon, accuracy: acc, source: "driver" }, { actor: { id: null, name: UPLOADER }, firstOfDayMessage: "Prima poziție a zilei primită de la șofer (link QR)" });
     revalidatePath(`/admin/comenzi/${orderId}`);
     return { status: "ok", at };
   } catch (e) {

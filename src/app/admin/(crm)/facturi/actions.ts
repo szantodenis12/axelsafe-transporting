@@ -7,6 +7,7 @@ import { defaultSeries, nextDocNumber } from "@/lib/tms/settings";
 import { EFACTURA_STATUS, INVOICE_DOC_TYPES, PAYMENT_METHODS, VAT_CODES, addDays, invoiceTotals, round2, today, type ClientData, type Currency, type EfacturaStatus, type InvoiceData, type InvoiceDocType, type InvoiceLine, type PaymentMethod, type VatKey } from "@/lib/tms/kinds";
 import { addPaymentTo, getOfKind, linkOrders, removePaymentFrom, seriesDocOf } from "./lib";
 import { efacturaFor } from "./shared";
+import { assertUnlocked } from "@/lib/tms/lock";
 
 const oneOf = <T extends string>(v: string | undefined, allowed: readonly T[], fallback: T): T => (v && (allowed as readonly string[]).includes(v) ? (v as T) : fallback);
 const refresh = (id?: string) => {
@@ -78,7 +79,7 @@ async function parse(fd: FormData): Promise<{ data?: Parsed; error?: ActionState
 /** Emite o factură nouă (număr din serie) sau salvează modificările unei facturi neplătite și netrimise. */
 export async function saveInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = str(fd, "id");
     const parsed = await parse(fd);
     if (!parsed.data || !parsed.client) return parsed.error ?? { error: "Date invalide." };
@@ -88,6 +89,7 @@ export async function saveInvoice(_prev: ActionState, fd: FormData): Promise<Act
 
     if (id) {
       const old = await getOfKind<InvoiceData>(store, id, "invoice", "Factura");
+      assertUnlocked(user, "invoice", old);
       if (old.data.paid > 0 || old.status === "cancelled" || old.data.efactura === "sent" || old.data.efactura === "confirmed") return { error: "Factura nu mai poate fi editată (are plăți, e anulată sau e trimisă în e-Factura)." };
       const next: InvoiceData = { ...old.data, ...rest, discount: rest.discount, accountingCurrency: "RON", totals, efactura: old.data.efactura === "exempt" || old.data.efactura === "not_validated" ? efacturaFor(parsed.client.country, old.data.docType) : old.data.efactura };
       await store.update<InvoiceData>(id, { title: `${old.number} — ${rest.partnerName}`, data: clean(next), replaceData: true }, actor);
@@ -109,9 +111,10 @@ export async function saveInvoice(_prev: ActionState, fd: FormData): Promise<Act
 
 export async function addInvoicePayment(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const inv = await getOfKind<InvoiceData>(store, id, "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     if (inv.status === "cancelled" || inv.data.docType === "proforma") return { error: "Pe această factură nu se pot înregistra încasări." };
     const date = str(fd, "date");
     if (!isIsoDate(date)) return { error: "Alege data încasării.", fieldErrors: { date: "Alege data." } };
@@ -125,8 +128,9 @@ export async function addInvoicePayment(_prev: ActionState, fd: FormData): Promi
 
 export async function deleteInvoicePayment(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const inv = await getOfKind<InvoiceData>(store, req(fd, "id"), "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     await removePaymentFrom(store, actor, inv, req(fd, "paymentId"));
     refresh(inv.id);
     return { ok: true, message: "Încasarea a fost ștearsă." };
@@ -135,8 +139,9 @@ export async function deleteInvoicePayment(_prev: ActionState, fd: FormData): Pr
 
 export async function cancelInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const inv = await getOfKind<InvoiceData>(store, req(fd, "id"), "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     if (inv.data.paid > 0) return { error: "Factura are încasări înregistrate. Șterge-le întâi sau folosește „Stornează”." };
     await store.update(inv.id, { status: "cancelled" }, actor, { action: "status", message: "Factură anulată" });
     await linkOrders(store, actor, inv.id, [], inv.data.orderIds);
@@ -148,8 +153,9 @@ export async function cancelInvoice(_prev: ActionState, fd: FormData): Promise<A
 /** Factură storno: aceleași rânduri cu cantități negative; originalul devine „Anulată”. */
 export async function stornoInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const inv = await getOfKind<InvoiceData>(store, req(fd, "id"), "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     if (inv.data.docType === "storno" || inv.data.docType === "proforma") return { error: "Acest document nu se poate storna." };
     if (inv.status === "cancelled") return { error: "Factura este deja anulată." };
     const d = inv.data;
@@ -194,8 +200,9 @@ export async function stornoInvoice(_prev: ActionState, fd: FormData): Promise<A
 
 export async function setSentDate(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const inv = await getOfKind<InvoiceData>(store, req(fd, "id"), "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     const date = str(fd, "sentDate");
     if (date && !isIsoDate(date)) return { error: "Dată invalidă.", fieldErrors: { sentDate: "Dată invalidă." } };
     await store.update<InvoiceData>(inv.id, { data: { sentDate: date } }, actor, { action: "updated", message: date ? `Factura a fost expediată la ${date}` : "Data expedierii ștearsă" });
@@ -206,8 +213,9 @@ export async function setSentDate(_prev: ActionState, fd: FormData): Promise<Act
 
 export async function setAwb(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const inv = await getOfKind<InvoiceData>(store, req(fd, "id"), "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     await store.update<InvoiceData>(inv.id, { data: { awb: str(fd, "awb") } }, actor);
     refresh(inv.id);
     return { ok: true, message: "AWB salvat." };
@@ -217,8 +225,9 @@ export async function setAwb(_prev: ActionState, fd: FormData): Promise<ActionSt
 /** Schimbare manuală a statusului e-Factura (până la integrarea cu SPV). */
 export async function setEfactura(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const inv = await getOfKind<InvoiceData>(store, req(fd, "id"), "invoice", "Factura");
+    assertUnlocked(user, "invoice", inv);
     const status = oneOf(str(fd, "efactura"), Object.keys(EFACTURA_STATUS) as EfacturaStatus[], inv.data.efactura);
     const index = str(fd, "efacturaIndex");
     await store.update<InvoiceData>(inv.id, { data: { efactura: status, efacturaIndex: index ?? inv.data.efacturaIndex } }, actor, { action: "status", message: `e-Factura: ${EFACTURA_STATUS[status]}` });

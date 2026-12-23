@@ -355,7 +355,7 @@ export class LocalFileUserRepository implements UserRepository {
       const email = input.email.trim().toLowerCase();
       const existing = store.users.find((u) => u.email === email);
       if (existing) {
-        Object.assign(existing, { name: input.name, role: input.role, passwordHash: input.passwordHash, active: input.active ?? true });
+        Object.assign(existing, { name: input.name, role: input.role, passwordHash: input.passwordHash, active: input.active ?? true, ...(input.owner === undefined ? {} : { owner: input.owner }) });
         return publicUser(existing);
       }
       const user: AdminUserWithHash = {
@@ -364,6 +364,7 @@ export class LocalFileUserRepository implements UserRepository {
         email,
         role: input.role,
         active: input.active ?? true,
+        owner: input.owner ?? false,
         passwordHash: input.passwordHash,
         createdAt: new Date().toISOString(),
       };

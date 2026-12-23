@@ -14,6 +14,7 @@ import type { TmsRecord } from "@/lib/tms/types";
 import { setEfactura } from "../facturi/actions";
 import { createReceivedInvoice, dismissReceivedInvoice, sendPending, syncReceived } from "./actions";
 import { ConnectionCard, InvoiceEfacturaButtons } from "./panel";
+import { isLocked } from "@/lib/tms/lock";
 
 export const metadata: Metadata = { title: "ANAF e-Factura" };
 
@@ -93,12 +94,12 @@ export default async function EfacturaPage({ searchParams }: { searchParams: Pro
         return <span className="muted">—</span>;
       },
     },
-    { key: "act", label: "Acțiuni", render: (r) => (canAct ? <InvoiceEfacturaButtons id={r.id} d={r.data} /> : <a href={`/admin/facturi/${r.id}/xml`} className="a-btn a-btn-sm"><FileCode2 size={14} /> Descarcă XML</a>) },
+    { key: "act", label: "Acțiuni", render: (r) => (canAct ? <InvoiceEfacturaButtons id={r.id} d={r.data} readOnly={!user.isOwner && isLocked("invoice", r)} /> : <a href={`/admin/facturi/${r.id}/xml`} className="a-btn a-btn-sm"><FileCode2 size={14} /> Descarcă XML</a>) },
     {
       key: "st",
       label: "Schimbă status",
       hideBelow: "xl",
-      render: (r) => (
+      render: (r) => !user.isOwner && isLocked("invoice", r) ? <span className="muted">Blocat</span> : (
         <ActionForm action={setEfactura} className="contents">
           <input type="hidden" name="id" value={r.id} />
           <AutoSubmitSelect name="efactura" defaultValue={r.data.efactura} className="a-select a-input-sm w-auto min-w-[130px]" aria-label={`Status e-Factura ${r.number}`}>

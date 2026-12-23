@@ -15,6 +15,7 @@ import type { UserRole } from "@/lib/leads/schema";
 import type { Actor } from "@/lib/leads/types";
 import { getUserRepository } from "@/lib/leads/repository";
 import { canAccess, homeFor } from "./access";
+import { effectiveOwnerIds } from "./owner";
 import { demoAccountingPassword, sharedPassword } from "./demo";
 import { ADMIN_COOKIE, DEMO_ACCOUNTING_SUBJECT, FALLBACK_SUBJECT, MIN_SECRET_LENGTH, readSessionToken, secretsMatch } from "./session";
 
@@ -29,6 +30,8 @@ export type CurrentUser = {
   email?: string;
   role: UserRole;
   fallback: boolean;
+  /** Cont principal — may modify finalized (locked) orders / invoices. */
+  isOwner: boolean;
 };
 
 export type LoginMode = "users" | "fallback";
@@ -78,11 +81,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!subject) return null;
 
   if (subject === DEMO_ACCOUNTING_SUBJECT) {
-    return demoAccountingPassword() ? { id: null, name: "Contabilitate (demo)", role: "accounting", fallback: true } : null;
+    return demoAccountingPassword() ? { id: null, name: "Contabilitate (demo)", role: "accounting", fallback: true, isOwner: false } : null;
   }
   if (subject === FALLBACK_SUBJECT) {
     if ((await getLoginMode()) !== "fallback") return null;
-    return { id: null, name: fallbackAuthor(), role: "admin", fallback: true };
+    return { id: null, name: fallbackAuthor(), role: "admin", fallback: true, isOwner: true };
   }
 
   const users = await getUserRepository();
@@ -90,7 +93,16 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   try {
     const user = await users.getById(subject);
     if (!user || !user.active) return null;
-    return { id: user.id, name: user.name, email: user.email, role: user.role, fallback: false };
+    let isOwner = user.owner === true;
+    if (!isOwner && user.role === "admin") {
+      // Nobody flagged → the first-created admin counts as owner.
+      try {
+        isOwner = effectiveOwnerIds((await users.list()).filter((u) => u.active)).has(user.id);
+      } catch {
+        isOwner = false;
+      }
+    }
+    return { id: user.id, name: user.name, email: user.email, role: user.role, fallback: false, isOwner };
   } catch (err) {
     console.error("[admin] session user lookup failed:", err instanceof Error ? err.message : err);
     return null;

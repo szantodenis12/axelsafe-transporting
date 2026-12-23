@@ -1,3 +1,6 @@
 {
-  "crons": [{ "path": "/api/cron/anaf", "schedule": "0 5 * * *" }]
+  "crons": [
+    { "path": "/api/cron/anaf", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/alert-tasks", "schedule": "0 5 * * *" }
+  ]
 }

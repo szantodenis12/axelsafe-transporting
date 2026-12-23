@@ -4,6 +4,7 @@ import { BellRing, CheckCircle2, Clock, Download, ShieldAlert } from "lucide-rea
 import { Badge, EmptyState, Kpi, PageHeader, Panel, Tabs } from "@/components/admin/kit";
 import { fmtDate } from "@/lib/tms/format";
 import { ALERT_TABS, computeAlerts, type AlertTab } from "@/lib/tms/alerts";
+import { SYNC_THROTTLE_MS, syncAlertTasks } from "@/lib/tms/alert-tasks";
 import { tms } from "@/lib/tms/store";
 
 export const metadata: Metadata = { title: "Centru de alerte" };
@@ -16,8 +17,9 @@ const rel = (days: number) => (days === 0 ? "azi" : days > 0 ? `în ${days} ${da
 
 export default async function AlertsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { store } = await tms();
+  const { store, actor } = await tms();
   const alerts = await computeAlerts(store);
+  await syncAlertTasks(store, actor, { alerts, throttleMs: SYNC_THROTTLE_MS });
   const requested = one(sp.tab);
   const tab: AlertTab | "all" = (TAB_KEYS as string[]).includes(requested) ? (requested as AlertTab) : "all";
   const counts = Object.fromEntries(TAB_KEYS.map((k) => [k, alerts.filter((a) => a.tab === k).length])) as Record<AlertTab, number>;

@@ -58,12 +58,12 @@ function PartyPanel({ title, terms, partner, partnerHref, extra, side }: { title
   );
 }
 
-export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: Order; client: PartnerLite; carrier: PartnerLite; childOrders: Order[]; quoteNumber?: string }) {
+export function InfoTab({ o, client, carrier, childOrders, quoteNumber, readOnly = false }: { o: Order; client: PartnerLite; carrier: PartnerLite; childOrders: Order[]; quoteNumber?: string; readOnly?: boolean }) {
   const d = o.data;
   const m = orderMargin(d);
   const own = d.transportType === "road_own_fleet";
   const extra = d.extraCosts ?? [];
-  const costCols: Column<ExtraCost>[] = [
+  const baseCostCols: Column<ExtraCost>[] = [
     { key: "date", label: "Dată", render: (c) => fmtDate(c.date) },
     { key: "side", label: "Pentru", render: (c) => <Badge tone={c.side === "client" ? "blue" : "violet"}>{c.side === "client" ? "Client" : "Transportator"}</Badge> },
     { key: "cat", label: "Categorie", render: (c) => c.category },
@@ -80,6 +80,7 @@ export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: O
       ),
     },
   ];
+  const costCols = readOnly ? baseCostCols.filter((c) => c.key !== "x") : baseCostCols;
   return (
     <div className="space-y-6">
       <Panel title="Informații generale">
@@ -138,6 +139,7 @@ export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: O
           />
         </Panel>
         <Panel title="Timpii cursei" subtitle="Ora României.">
+          <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
           <ActionForm action={saveTrip} className="grid grid-cols-6 gap-3">
             <input type="hidden" name="id" value={o.id} />
             <Field label="Start cursă" name="startAt" className="col-span-6 sm:col-span-2">
@@ -162,6 +164,7 @@ export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: O
               <SubmitButton className="a-btn a-btn-sm a-btn-primary">Salvează</SubmitButton>
             </div>
           </ActionForm>
+          </fieldset>
         </Panel>
       </div>
 
@@ -185,7 +188,7 @@ export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: O
 
       <Panel title="Costuri adiționale" flush>
         <DataTable columns={costCols} rows={extra} rowKey={(c) => c.id} empty={<p className="px-1 text-[0.875rem] text-ink-3">Nu există costuri adiționale.</p>} />
-        <div className="border-t border-line p-5">
+        {readOnly ? null : <div className="border-t border-line p-5">
           <ActionForm action={addExtraCost} resetOnSuccess className="grid grid-cols-12 items-end gap-3">
             <input type="hidden" name="id" value={o.id} />
             <Field label="Dată" name="cost-date" required className="col-span-6 md:col-span-2">
@@ -221,7 +224,7 @@ export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: O
               </SubmitButton>
             </div>
           </ActionForm>
-        </div>
+        </div>}
       </Panel>
 
       {childOrders.length ? (
@@ -239,7 +242,7 @@ export function InfoTab({ o, client, carrier, childOrders, quoteNumber }: { o: O
   );
 }
 
-export function StopsTab({ o, customs }: { o: Order; customs: Map<string, string> }) {
+export function StopsTab({ o, customs, readOnly = false }: { o: Order; customs: Map<string, string>; readOnly?: boolean }) {
   const stops = o.data.stops.map((s, i) => ({ s, i }));
   if (!stops.length) return <EmptyState title="Nicio locație" />;
   return (
@@ -260,9 +263,11 @@ export function StopsTab({ o, customs }: { o: Order; customs: Map<string, string
                   {s.customsId ? <p className="text-ink-3">Punct vamal: {customs.get(s.customsId) ?? "—"}</p> : null}
                   {s.notes ? <p className="mt-1 text-ink-3">{s.notes}</p> : null}
                 </div>
-                <ActionButton action={toggleStopDone} fields={{ id: o.id, index: String(i) }} className={s.doneAt ? "a-btn a-btn-sm a-btn-ghost" : "a-btn a-btn-sm"}>
-                  {s.doneAt ? <Undo2 size={14} /> : <Check size={14} />} {s.doneAt ? "Anulează efectuat" : "Marchează efectuat"}
-                </ActionButton>
+                {readOnly ? null : (
+                  <ActionButton action={toggleStopDone} fields={{ id: o.id, index: String(i) }} className={s.doneAt ? "a-btn a-btn-sm a-btn-ghost" : "a-btn a-btn-sm"}>
+                    {s.doneAt ? <Undo2 size={14} /> : <Check size={14} />} {s.doneAt ? "Anulează efectuat" : "Marchează efectuat"}
+                  </ActionButton>
+                )}
               </li>
             ))}
           </ol>
@@ -349,10 +354,10 @@ async function CarrierLinkPanel({ o }: { o: Order }) {
   );
 }
 
-export function DocsTab({ o }: { o: Order }) {
+export function DocsTab({ o, readOnly = false }: { o: Order; readOnly?: boolean }) {
   const files = o.data.files ?? [];
   const missing = missingDocs(o.data);
-  const cols: Column<OrderFile>[] = [
+  const baseCols: Column<OrderFile>[] = [
     { key: "t", label: "Tip", render: (f) => <Badge tone="blue">{ORDER_DOC_TYPES[f.docType]}</Badge> },
     { key: "n", label: "Fișier", render: (f) => <a href={`/admin/fisiere?path=${encodeURIComponent(f.path)}`} target="_blank" rel="noopener noreferrer" className="row-link break-all">{f.name}</a> },
     { key: "d", label: "Încărcat", hideBelow: "sm", render: (f) => <span className="muted">{fmtDateTime(f.uploadedAt)}{f.uploadedBy ? ` · ${f.uploadedBy}` : ""}</span> },
@@ -366,6 +371,7 @@ export function DocsTab({ o }: { o: Order }) {
       ),
     },
   ];
+  const cols = readOnly ? baseCols.filter((c) => c.key !== "x") : baseCols;
   return (
     <div className="space-y-6">
       {missing.length ? (
@@ -376,7 +382,7 @@ export function DocsTab({ o }: { o: Order }) {
         <Notice tone="green" title="Toate documentele cheie sunt încărcate." />
       )}
       <CarrierLinkPanel o={o} />
-      <Panel title="Încarcă document">
+      {readOnly ? null : <Panel title="Încarcă document">
         <ActionForm action={uploadOrderDoc} resetOnSuccess className="grid grid-cols-12 items-end gap-3">
           <input type="hidden" name="id" value={o.id} />
           <Field label="Tip document" name="docType" required className="col-span-12 md:col-span-4">
@@ -393,7 +399,7 @@ export function DocsTab({ o }: { o: Order }) {
             <SubmitButton className="a-btn a-btn-primary w-full">Încarcă</SubmitButton>
           </div>
         </ActionForm>
-      </Panel>
+      </Panel>}
       <Panel title="Documente comandă" flush>
         <DataTable columns={cols} rows={files} rowKey={(f) => f.path} empty={<EmptyState icon={FileText} title="Niciun document încărcat" />} />
       </Panel>

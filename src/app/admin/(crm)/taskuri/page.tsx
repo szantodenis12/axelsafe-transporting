@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Archive, CalendarClock, Link2, Pencil, Plus, Use
 import { Badge, FilterBar, FilterSelect, Field, PageHeader, Panel, qs, SelectOptions } from "@/components/admin/kit";
 import { ActionButton, ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/client";
 import { activeUsers } from "@/lib/admin/data";
+import { SYNC_THROTTLE_MS, isDemoStore, syncAlertTasks, virtualAlertTasks } from "@/lib/tms/alert-tasks";
 import { daysUntil, fmtDate } from "@/lib/tms/format";
 import { TASK_PRIORITY, TASK_STATUS, type OrderData, type TaskData } from "@/lib/tms/kinds";
 import type { Tone } from "@/lib/tms/status";
@@ -29,15 +30,19 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
   const priority = one(sp.priority);
   const editId = one(sp.edit);
   const isNew = one(sp.new) === "1";
-  const { store, user } = await tms();
+  const { store, user, actor } = await tms();
   const meId = user.id ?? "me";
+  const demo = isDemoStore(store);
+  if (!demo) await syncAlertTasks(store, actor, { throttleMs: SYNC_THROTTLE_MS });
 
   const [{ rows }, users, orders] = await Promise.all([
     store.list<TaskData>("task", { search: q || undefined, limit: 500, order: "updated_desc" }),
     activeUsers(),
     isNew || editId ? store.list<OrderData>("order", { limit: 100, order: "created_desc" }) : Promise.resolve({ rows: [] as TmsRecord<OrderData>[], total: 0 }),
   ]);
-  const tasks = rows.filter((t) => {
+  const virtual = demo ? await virtualAlertTasks(store) : [];
+  const tasks = [...rows, ...virtual].filter((t) => {
+    if (q && t.id.startsWith("auto:") && !`${t.title} ${t.data.description ?? ""}`.toLowerCase().includes(q.toLowerCase())) return false;
     if (priority && t.data.priority !== priority) return false;
     if (who === "mine" && t.data.assigneeId !== meId && t.data.assigneeName !== user.name) return false;
     return true;
@@ -91,6 +96,8 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
                 <ul className="flex flex-1 flex-col gap-3 p-3">
                   {col.slice(0, COLUMN_CAP).map((t) => {
                     const d = t.data;
+                    const isVirtual = t.id.startsWith("auto:");
+                    const auto = d.source === "alert";
                     const days = d.dueDate ? daysUntil(d.dueDate) : null;
                     const overdue = days !== null && days < 0 && s !== "done";
                     const prev = STATUS_KEYS[idx - 1];
@@ -99,7 +106,10 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
                       <li key={t.id} className="rounded-xl border border-line bg-surface p-3">
                         <div className="flex items-start justify-between gap-2">
                           <p className="min-w-0 break-words text-[0.9375rem] font-medium text-ink">{t.title}</p>
-                          <Badge tone={PRIORITY_TONE[d.priority] ?? "grey"}>{TASK_PRIORITY[d.priority] ?? d.priority}</Badge>
+                          <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                            {auto ? <Badge tone="violet">Automat</Badge> : null}
+                            <Badge tone={PRIORITY_TONE[d.priority] ?? "grey"}>{TASK_PRIORITY[d.priority] ?? d.priority}</Badge>
+                          </span>
                         </div>
                         {d.description ? <p className="mt-1.5 line-clamp-2 text-[0.8125rem] text-ink-3">{d.description}</p> : null}
                         <div className="mt-2 space-y-1 text-[0.8125rem] text-ink-3">
@@ -114,6 +124,14 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
                               <User size={13} aria-hidden /> {d.assigneeName}
                             </p>
                           ) : null}
+                          {d.alertHref ? (
+                            <p className="flex items-center gap-1.5">
+                              <Link2 size={13} aria-hidden />
+                              <Link href={d.alertHref} className="row-link min-w-0 truncate">
+                                Deschide înregistrarea
+                              </Link>
+                            </p>
+                          ) : null}
                           {d.related ? (
                             <p className="flex items-center gap-1.5">
                               <Link2 size={13} aria-hidden />
@@ -123,6 +141,9 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
                             </p>
                           ) : null}
                         </div>
+                        {isVirtual ? (
+                          <p className="mt-3 border-t border-line pt-2 text-[0.75rem] text-ink-3">Task automat (mod demo: nu se salvează).</p>
+                        ) : (
                         <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2">
                           <span className="flex items-center gap-1">
                             {prev ? (
@@ -145,6 +166,7 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
                             </ActionButton>
                           </span>
                         </div>
+                        )}
                       </li>
                     );
                   })}

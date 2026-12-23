@@ -5,6 +5,8 @@ import { Badge, DataTable, EmptyState, FilterBar, FilterSelect, Kpi, PageHeader,
 import { fmtByCurrency, fmtDate, fmtMoney, sumByCurrency } from "@/lib/tms/format";
 import { round2, today, type VendorData, type VendorInvoiceData } from "@/lib/tms/kinds";
 import { getNomenclatures } from "@/lib/tms/settings";
+import { isLocked } from "@/lib/tms/lock";
+import { LockIcon } from "@/components/admin/LockNotice";
 import { tms } from "@/lib/tms/store";
 import type { TmsRecord } from "@/lib/tms/types";
 
@@ -37,7 +39,7 @@ export default async function VendorInvoicesPage({ searchParams }: { searchParam
   const pageRows = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const columns: Column<TmsRecord<VendorInvoiceData>>[] = [
     { key: "vendor", label: "Furnizor", render: (r) => <Link href={`/admin/facturi-furnizori/${r.id}`} className="row-link">{r.data.partnerName ?? "—"}</Link> },
-    { key: "number", label: "Număr", render: (r) => <span className="tabular">{r.data.invoiceNumber}</span> },
+    { key: "number", label: "Număr", render: (r) => <span className="tabular">{r.data.invoiceNumber}{isLocked("vendor_invoice", r) ? <> <LockIcon /></> : null}</span> },
     { key: "cat", label: "Categorie", hideBelow: "md", render: (r) => <span className="muted">{r.data.category}{r.data.expenseType === "direct" ? " · directă" : ""}</span> },
     { key: "doc", label: "Document", hideBelow: "lg", render: (r) => (r.data.file ? <a className="underline" href={`/admin/fisiere?path=${encodeURIComponent(r.data.file.path)}`} target="_blank" rel="noreferrer">Vizualizare</a> : <span className="muted">—</span>) },
     { key: "issue", label: "Emitere", hideBelow: "md", render: (r) => <span className="tabular whitespace-nowrap">{fmtDate(r.data.issueDate)}</span> },

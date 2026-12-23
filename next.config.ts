@@ -30,7 +30,16 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // localised slugs (e.g. /ro/ghiduri) → the app/ folder named after the EN slug
-    return { beforeFiles: localised.rewrites, afterFiles: [], fallback: [] };
+    // OAuth discovery for the Claude (MCP) connector: /.well-known/* → route handler (see docs/claude-integration.md)
+    const wellKnown = [
+      ["oauth-protected-resource", "protected-resource"],
+      ["oauth-authorization-server", "authorization-server"],
+      ["openid-configuration", "authorization-server"],
+    ].flatMap(([file, name]) => [
+      { source: `/.well-known/${file}`, destination: `/api/oauth/well-known/${name}` },
+      { source: `/.well-known/${file}/:path*`, destination: `/api/oauth/well-known/${name}` },
+    ]);
+    return { beforeFiles: [...wellKnown, ...localised.rewrites], afterFiles: [], fallback: [] };
   },
   async headers() {
     return [

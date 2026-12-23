@@ -175,6 +175,8 @@ create table if not exists public.admin_users (
   -- scrypt$<N>$<r>$<p>$<salt b64>$<hash b64> — written by scripts/create-admin-user.ts
   password_hash  text not null check (password_hash like 'scrypt$%'),
   active         boolean not null default true,
+  -- cont principal: may edit finalized orders / invoices (see migrations/0005_admin_owner.sql)
+  owner          boolean not null default false,
   last_login_at  timestamptz,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()

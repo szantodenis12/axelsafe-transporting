@@ -326,13 +326,15 @@ export type AdminUser = {
   email: string;
   role: UserRole;
   active: boolean;
+  /** Cont principal: only owners may modify finalized orders / invoices. */
+  owner?: boolean;
   createdAt: string;
   lastLoginAt?: string;
 };
 
 export type AdminUserWithHash = AdminUser & { passwordHash: string };
 
-export type NewAdminUser = { name: string; email: string; role: UserRole; passwordHash: string; active?: boolean };
+export type NewAdminUser = { name: string; email: string; role: UserRole; passwordHash: string; active?: boolean; /** undefined = leave unchanged (false on insert) */ owner?: boolean };
 
 export interface UserRepository {
   readonly driver: "supabase" | "local";

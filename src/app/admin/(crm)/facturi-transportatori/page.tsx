@@ -4,6 +4,8 @@ import { AlertTriangle, FileText, Plus, Wallet } from "lucide-react";
 import { Badge, DataTable, EmptyState, FilterBar, FilterSelect, Kpi, PageHeader, Pagination, Panel, StatusBadge, qs, type Column } from "@/components/admin/kit";
 import { fmtByCurrency, fmtDate, fmtMoney, sumByCurrency } from "@/lib/tms/format";
 import { CARRIER_INVOICE_STATUS, INVOICE_DOC_TYPES, round2, today, type CarrierData, type CarrierInvoiceData } from "@/lib/tms/kinds";
+import { isLocked } from "@/lib/tms/lock";
+import { LockIcon } from "@/components/admin/LockNotice";
 import { tms } from "@/lib/tms/store";
 import type { TmsRecord } from "@/lib/tms/types";
 
@@ -40,7 +42,7 @@ export default async function CarrierInvoicesPage({ searchParams }: { searchPara
 
   const columns: Column<TmsRecord<CarrierInvoiceData>>[] = [
     { key: "carrier", label: "Transportator", render: (r) => <Link href={`/admin/facturi-transportatori/${r.id}`} className="row-link">{r.data.partnerName ?? "—"}</Link> },
-    { key: "number", label: "Serie / Număr", render: (r) => <span className="tabular">{r.data.invoiceNumber}</span> },
+    { key: "number", label: "Serie / Număr", render: (r) => <span className="tabular">{r.data.invoiceNumber}{isLocked("carrier_invoice", r) ? <> <LockIcon /></> : null}</span> },
     { key: "status", label: "Status", render: (r) => <StatusBadge kind="carrier_invoice" status={r.status} /> },
     { key: "type", label: "Tip document", hideBelow: "lg", render: (r) => <span className="muted">{INVOICE_DOC_TYPES[r.data.docType]}</span> },
     { key: "issue", label: "Emitere", hideBelow: "md", render: (r) => <span className="tabular whitespace-nowrap">{fmtDate(r.data.issueDate)}</span> },

@@ -245,13 +245,17 @@ export type OrderData = {
   /** Ruta salvată (Rute) folosită pentru km și hartă. */
   routeId?: string;
   /** Poziție reală raportată (faza 2: din telefonul șoferului). */
-  lastPosition?: { lat: number; lon: number; at: string; accuracy?: number; source?: "driver" };
+  lastPosition?: { lat: number; lon: number; at: string; accuracy?: number; source?: "driver" | "provider" };
+  /** ETA din serviciul de rute (cache 15 min, vezi trip-live.ts). */
+  eta?: { at: string; etaIso: string; remainingKm: number; source: string };
+  /** Stare geofence (auto-status.ts): prima intrare / ieșire din raza fiecărei opriri (cheie = indexul opririi). */
+  geo?: { enter?: Record<string, string>; exit?: Record<string, string> };
   /** Traseul real raportat de telefonul șoferului (ultimele 300 de puncte). */
   positions?: { lat: number; lon: number; at: string; accuracy?: number }[];
   cargo: Cargo[];
   stops: Stop[];
   extraCosts?: ExtraCost[];
-  trip?: { startAt?: string; arrivedLoadingAt?: string; endAt?: string; kmTotal?: number; kmEmpty?: number; kmLoaded?: number };
+  trip?: { startAt?: string; arrivedLoadingAt?: string; arrivedUnloadingAt?: string; endAt?: string; kmTotal?: number; kmEmpty?: number; kmLoaded?: number };
   uit?: { code: string; date?: string; plate?: string; trailer?: string; notes?: string }[];
   files?: OrderFile[];
   notes?: string;
@@ -475,6 +479,9 @@ export type DatedAlert = { id: string; type: string; date?: string; expiry: stri
 export type VehicleData = {
   ownerId?: string; // carrier id (propria firmă sau subcontractor)
   ownerName?: string;
+  /** Șoferii asociați camionului (mai mulți pe același camion). Citește mereu prin `vehicleDriverIds()`. */
+  driverIds?: string[];
+  /** Legacy / compatibilitate: primul șofer din `driverIds`. */
   driverId?: string;
   ownership?: keyof typeof OWNERSHIP;
   status: keyof typeof VEHICLE_STATUS;
@@ -518,7 +525,20 @@ export type IncidentData = { partnerKind?: "client" | "carrier" | "driver"; part
 
 export const TASK_STATUS = { todo: "De făcut", doing: "În lucru", waiting: "În așteptare", done: "Finalizat" } as const;
 export const TASK_PRIORITY = { low: "Scăzută", normal: "Normală", high: "Ridicată", urgent: "Urgentă" } as const;
-export type TaskData = { description?: string; priority: keyof typeof TASK_PRIORITY; dueDate?: string; assigneeId?: string; assigneeName?: string; related?: { kind: string; id: string; label: string } };
+export type TaskData = {
+  description?: string;
+  priority: keyof typeof TASK_PRIORITY;
+  dueDate?: string;
+  assigneeId?: string;
+  assigneeName?: string;
+  related?: { kind: string; id: string; label: string };
+  /** "alert" = created automatically from an alert (lib/tms/alert-tasks.ts). */
+  source?: "alert";
+  /** Stable key of the alert that produced the task (dedupe). */
+  alertKey?: string;
+  /** Link to the record the alert is about. */
+  alertHref?: string;
+};
 
 export type ExpenseData = {
   vendorId?: string;

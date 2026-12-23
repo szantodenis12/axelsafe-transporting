@@ -7,6 +7,7 @@ import { createFromUnmatched, dismissUnmatched, refreshInvoiceRec, sendInvoiceRe
 import { guard, req, type ActionState } from "@/lib/tms/forms";
 import type { InvoiceData } from "@/lib/tms/kinds";
 import { tms } from "@/lib/tms/store";
+import { assertUnlocked, isLocked } from "@/lib/tms/lock";
 
 const DEMO_MSG = "Mod demo: nu se trimite nimic la ANAF.";
 
@@ -42,10 +43,12 @@ async function run(fn: () => Promise<ActionState>): Promise<ActionState> {
   });
 }
 
-async function invoiceOf(id: string) {
-  const { store, actor } = await context();
+/** `mutates`: validate / send write to the invoice, so a locked (paid / already sent) one is owner-only. The ANAF status refresh is system-driven and always allowed. */
+async function invoiceOf(id: string, mutates = true) {
+  const { store, actor, user } = await context();
   const inv = await store.get<InvoiceData>(id);
   if (!inv || inv.kind !== "invoice") throw new Error("Factura nu a fost găsită.");
+  if (mutates) assertUnlocked(user, "invoice", inv);
   return { store, actor, inv };
 }
 
@@ -70,7 +73,7 @@ export async function sendInvoice(_prev: ActionState, fd: FormData): Promise<Act
 
 export async function refreshInvoiceStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return run(async () => {
-    const { store, actor, inv } = await invoiceOf(req(fd, "id"));
+    const { store, actor, inv } = await invoiceOf(req(fd, "id"), false);
     if (isAdminDemo()) return { ok: true, message: DEMO_MSG };
     const r = await refreshInvoiceRec(store, actor, inv);
     refresh(inv.id);
@@ -81,9 +84,10 @@ export async function refreshInvoiceStatus(_prev: ActionState, fd: FormData): Pr
 export async function sendPending(_prev: ActionState, _fd: FormData): Promise<ActionState> {
   void _fd;
   return run(async () => {
-    const { store, actor } = await context();
+    const { store, actor, user } = await context();
     if (isAdminDemo()) return { ok: true, message: DEMO_MSG };
-    const r = await sendPendingInvoices(store, actor);
+    // non-owners must not touch locked (e.g. already paid) invoices
+    const r = await sendPendingInvoices(store, actor, user.isOwner ? undefined : (inv) => !isLocked("invoice", inv));
     refresh();
     if (!r.sent && !r.failed) return { ok: true, message: "Nu există facturi netrimise." };
     const tail = r.remaining ? ` Au mai rămas ${r.remaining}: apasă din nou.` : "";

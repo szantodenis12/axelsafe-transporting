@@ -39,7 +39,7 @@ function Result({ state }: { state: UserActionState }) {
   );
 }
 
-export function CreateUserForm() {
+export function CreateUserForm({ canSetOwner = false }: { canSetOwner?: boolean }) {
   const [state, action] = useActionState<UserActionState, FormData>(createUser, {});
   const router = useRouter();
   const [role, setRole] = useState<UserRole>("dispatcher");
@@ -76,6 +76,13 @@ export function CreateUserForm() {
           <p className="a-field-hint">Lasă gol pentru o parolă generată. Minim 10 caractere dacă o scrii tu.</p>
           {err("password")}
         </div>
+        {canSetOwner ? (
+          <div className="col-span-12">
+            <label className="flex items-center gap-2 text-[0.875rem] text-ink-2">
+              <input type="checkbox" name="owner" className="a-check" /> Cont principal (poate modifica comenzile și facturile finalizate)
+            </label>
+          </div>
+        ) : null}
         <div className="col-span-12">
           <SubmitButton>Adaugă utilizator</SubmitButton>
           <Result state={state} />
@@ -85,12 +92,13 @@ export function CreateUserForm() {
   );
 }
 
-export function EditUserForm({ id, role, active, self }: { id: string; role: UserRole; active: boolean; self: boolean }) {
+export function EditUserForm({ id, role, active, self, owner, canSetOwner, locked }: { id: string; role: UserRole; active: boolean; self: boolean; owner: boolean; canSetOwner: boolean; locked: boolean }) {
   const [state, action] = useActionState<UserActionState, FormData>(updateUser, {});
   const router = useRouter();
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state, router]);
+  if (locked) return <span className="muted text-[0.8125rem]">Doar un cont principal poate modifica acest cont.</span>;
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id} />
@@ -103,6 +111,11 @@ export function EditUserForm({ id, role, active, self }: { id: string; role: Use
         <input type="checkbox" name="active" defaultChecked={active} className="a-check" disabled={self} /> Activ
         {self ? <input type="hidden" name="active" value="on" /> : null}
       </label>
+      {canSetOwner ? (
+        <label className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2">
+          <input type="checkbox" name="owner" defaultChecked={owner} className="a-check" /> Cont principal
+        </label>
+      ) : null}
       <SubmitButton className="a-btn a-btn-sm">Salvează</SubmitButton>
       {state.error ? <span role="alert" className="basis-full text-[0.8125rem]" style={{ color: "var(--tone-red-fg)" }}>{state.error}</span> : null}
     </form>

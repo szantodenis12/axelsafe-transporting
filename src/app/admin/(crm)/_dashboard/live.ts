@@ -2,6 +2,7 @@
 import { fmtAgo } from "@/lib/tms/format";
 import type { LatLon } from "@/lib/tms/geo";
 import type { OrderData, OrderStatus, RouteData, Stop } from "@/lib/tms/kinds";
+import { computeProgress, fmtEta, TRIP_STATUS_LABEL, TRIP_STATUS_TONE, type TripProgress } from "@/lib/tms/progress";
 import { gpsStops, orderPath, orderPosition, stopLabel, stopTime, stopWhen } from "@/lib/tms/order-map";
 import { statusOf, type Tone } from "@/lib/tms/status";
 import type { TmsRecord } from "@/lib/tms/types";
@@ -12,6 +13,14 @@ export type LiveMarker = { id: string; lat: number; lon: number; kind: "load" | 
 export type LiveOrder = { id: string; status: string; statusLabel: string; tone: Tone; markers: LiveMarker[]; line: LatLon[]; hasRoute: boolean };
 
 type Order = TmsRecord<OrderData>;
+
+/** Progress of an order in transit, from the last real position (cached live ETA when present). */
+const progressOf = (o: Order, routes: Map<string, RouteData>, now: number): TripProgress | null => {
+  if (o.status !== "in_progress" && o.status !== "loaded" && o.status !== "pending") return null;
+  const route = o.data.routeId ? routes.get(o.data.routeId) : undefined;
+  return computeProgress({ d: o.data, geometry: route?.geometry, route, now });
+};
+const progressLine = (p: TripProgress) => `Parcurs ${p.pct}%${p.estimate ? " (estimativ)" : ""} · ETA ${fmtEta(p.etaMs)}${p.status ? ` · ${TRIP_STATUS_LABEL[p.status]}` : ""}`;
 
 export function buildLiveOrders(orders: Order[], routes: Map<string, RouteData>, carriers: Map<string, string>, now: number): LiveOrder[] {
   const out: LiveOrder[] = [];
@@ -35,6 +44,7 @@ export function buildLiveOrders(orders: Order[], routes: Map<string, RouteData>,
     if (!markers.length) continue;
     const pos = orderPosition(d, o.status, now, geometry);
     const carrier = (d.carrierId && carriers.get(d.carrierId)) || (d.transportType === "road_own_fleet" ? "Flotă proprie" : "—");
+    const prog = pos?.real ? progressOf(o, routes, now) : null;
     if (pos) {
       markers.push({
         id: `${o.id}:truck`,
@@ -42,7 +52,7 @@ export function buildLiveOrders(orders: Order[], routes: Map<string, RouteData>,
         lon: pos.lon,
         kind: "truck",
         label: d.vehicle.plate ? `Camion ${d.vehicle.plate}` : "Camion",
-        details: [`Comanda ${o.number ?? ""}`.trim(), `Transportator: ${carrier}`, `Status: ${st.label}`, pos.real ? `Poziție reală · actualizată ${fmtAgo(pos.at)}` : "Poziție estimată"],
+        details: [`Comanda ${o.number ?? ""}`.trim(), `Transportator: ${carrier}`, `Status: ${st.label}`, ...(prog ? [progressLine(prog)] : []), pos.real ? `Poziție reală · actualizată ${fmtAgo(pos.at)}` : "Poziție estimată"],
         href,
         hrefLabel: "Deschide comanda",
         tone: st.tone,
@@ -56,7 +66,7 @@ export function buildLiveOrders(orders: Order[], routes: Map<string, RouteData>,
 
 /* ───────── Azi pe camion ───────── */
 
-export type TruckRow = { key: string; plate: string; carrier: string; orderId: string; orderNumber: string; doing: string; status: string; sort: number };
+export type TruckRow = { key: string; plate: string; carrier: string; orderId: string; orderNumber: string; doing: string; status: string; sort: number; progress?: { pct: number; eta: string; tone: "green" | "amber" | "red" | "blue"; label: string; estimate: boolean } };
 
 const hhmm = (s: Stop) => (s.time ? s.time.slice(0, 5) : "");
 const dmy = (iso: string) => iso.split("-").reverse().join(".");
@@ -92,8 +102,13 @@ function describe(o: Order, today: string, now: number): { doing: string; sort: 
 }
 
 /** One row per truck: today's activity; when nothing happens today, trucks with a stop in the next 3 days. */
-export function buildTruckRows(orders: Order[], carriers: Map<string, string>, today: string, plusDays: (d: string, n: number) => string, now: number): { rows: TruckRow[]; upcoming: boolean } {
+export function buildTruckRows(orders: Order[], carriers: Map<string, string>, today: string, plusDays: (d: string, n: number) => string, now: number, routes: Map<string, RouteData> = new Map()): { rows: TruckRow[]; upcoming: boolean } {
   const live = orders.filter((o) => (o.status ?? "pending") !== "cancelled" && o.status !== "no_invoice");
+  const rowProgress = (o: Order): TruckRow["progress"] => {
+    if (o.status !== "in_progress" && o.status !== "loaded") return undefined;
+    const p = progressOf(o, routes, now);
+    return p ? { pct: p.pct, eta: fmtEta(p.etaMs), tone: p.status ? TRIP_STATUS_TONE[p.status] : "blue", label: p.status ? TRIP_STATUS_LABEL[p.status] : "", estimate: p.estimate } : undefined;
+  };
   const build = (pred: (o: Order) => boolean, ref: string): TruckRow[] => {
     const best = new Map<string, { o: Order; x: ReturnType<typeof describe> }>();
     for (const o of live.filter(pred)) {
@@ -103,7 +118,7 @@ export function buildTruckRows(orders: Order[], carriers: Map<string, string>, t
       if (!cur || x.rank < cur.x.rank || (x.rank === cur.x.rank && x.sort < cur.x.sort)) best.set(key, { o, x });
     }
     return [...best.entries()]
-      .map(([key, { o, x }]) => ({ key, plate: o.data.vehicle.plate?.trim() || "—", carrier: (o.data.carrierId && carriers.get(o.data.carrierId)) || (o.data.transportType === "road_own_fleet" ? "Flotă proprie" : "—"), orderId: o.id, orderNumber: o.number ?? "—", doing: x.doing, status: o.status ?? "pending", sort: x.sort }))
+      .map(([key, { o, x }]) => ({ key, plate: o.data.vehicle.plate?.trim() || "—", carrier: (o.data.carrierId && carriers.get(o.data.carrierId)) || (o.data.transportType === "road_own_fleet" ? "Flotă proprie" : "—"), orderId: o.id, orderNumber: o.number ?? "—", doing: x.doing, status: o.status ?? "pending", sort: x.sort, progress: rowProgress(o) }))
       .sort((a, b) => a.sort - b.sort);
   };
   const stopOn = (o: Order, from: string, to: string) => o.data.stops.some((s) => s.date && s.date >= from && s.date <= to);

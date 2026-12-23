@@ -7,6 +7,8 @@ import { ActionButton, ActionForm, SubmitButton } from "@/components/admin/kit/c
 import { fmtDate, fmtDateTime, fmtMoney, fmtNum } from "@/lib/tms/format";
 import { EFACTURA_STATUS, INVOICE_DOC_TYPES, PAYMENT_METHODS, round2, vatOf, today, type ClientData, type InvoiceData, type InvoiceLine, type OrderData } from "@/lib/tms/kinds";
 import { tms } from "@/lib/tms/store";
+import { canModify } from "@/lib/tms/lock";
+import { LockNotice } from "@/components/admin/LockNotice";
 import { addInvoicePayment, cancelInvoice, deleteInvoicePayment, setAwb, setEfactura, setSentDate, stornoInvoice } from "../actions";
 import { VAT_NOTE, dueAfterSend } from "../shared";
 import { InvoiceEfacturaButtons } from "../../e-factura/panel";
@@ -24,10 +26,11 @@ function Op({ title, open, children }: { title: string; open?: boolean; children
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { store } = await tms();
+  const { store, user } = await tms();
   const rec = await store.get<InvoiceData>(id);
   if (!rec || rec.kind !== "invoice") notFound();
   const d = rec.data;
+  const readOnly = !canModify(user, "invoice", rec);
   const [client, events, orders, original] = await Promise.all([
     store.get<ClientData>(d.partnerId),
     store.events(id),
@@ -65,7 +68,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         crumbs={[{ href: "/admin/facturi", label: "Facturi clienți" }, { label: rec.number ?? "Factură" }]}
         actions={
           <>
-            {canEdit ? (
+            {canEdit && !readOnly ? (
               <Link href={`/admin/facturi/${id}/editare`} className="a-btn"><Pencil size={15} /> Editare</Link>
             ) : null}
             <Link href={`/admin/facturi/noua?copyFrom=${id}`} className="a-btn"><Copy size={15} /> Multiplicare</Link>
@@ -73,12 +76,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             {!isProforma ? (
               <a href={`/admin/facturi/${id}/xml`} className="a-btn"><FileCode2 size={15} /> XML e-Factura</a>
             ) : null}
-            {canStorno ? (
+            {canStorno && !readOnly ? (
               <ActionButton action={stornoInvoice} fields={{ id }} confirm="Creezi factura storno și anulezi factura originală?" className="a-btn">
                 <Undo2 size={15} /> Stornează
               </ActionButton>
             ) : null}
-            {!cancelled && d.paid <= 0 ? (
+            {!cancelled && d.paid <= 0 && !readOnly ? (
               <ActionButton action={cancelInvoice} fields={{ id }} confirm="Anulezi factura? Comenzile legate vor putea fi facturate din nou." className="a-btn a-btn-danger">
                 <Ban size={15} /> Anulează factura
               </ActionButton>
@@ -87,6 +90,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         }
       />
 
+      <LockNotice kind="invoice" rec={rec} isOwner={user.isOwner} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <Panel title="Client">
@@ -161,7 +165,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   { key: "m", label: "Modalitate", hideBelow: "sm", render: (p) => PAYMENT_METHODS[p.method] },
                   { key: "r", label: "Chitanță", hideBelow: "md", render: (p) => p.receiptNumber ?? "—" },
                   { key: "n", label: "Note", hideBelow: "md", render: (p) => <span className="muted">{p.note ?? "—"}</span> },
-                  { key: "x", label: "", render: (p) => <ActionButton action={deleteInvoicePayment} fields={{ id, paymentId: p.id }} confirm="Ștergi această încasare?" className="a-btn a-btn-sm a-btn-ghost text-ink-3">Șterge</ActionButton> },
+                  ...(readOnly ? [] : [{ key: "x", label: "", render: (p: NonNullable<InvoiceData["payments"]>[number]) => <ActionButton action={deleteInvoicePayment} fields={{ id, paymentId: p.id }} confirm="Ștergi această încasare?" className="a-btn a-btn-sm a-btn-ghost text-ink-3">Șterge</ActionButton> }]),
                 ]}
                 rows={d.payments}
                 rowKey={(p) => p.id}
@@ -196,10 +200,10 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   </div>
                 )
               ) : null}
-              <InvoiceEfacturaButtons id={id} d={d} showXml={false} />
+              <InvoiceEfacturaButtons id={id} d={d} showXml={false} readOnly={readOnly} />
             </Panel>
           ) : null}
-          <Panel title="Operațiuni" bodyClassName="space-y-3">
+          {readOnly ? null : <Panel title="Operațiuni" bodyClassName="space-y-3">
             {!cancelled && !isProforma && remaining > 0.005 ? (
               <Op title="Încasează factura" open>
                 <ActionForm action={addInvoicePayment} className="grid grid-cols-2 gap-3" resetOnSuccess>
@@ -271,7 +275,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 </ActionForm>
               </Op>
             ) : null}
-          </Panel>
+          </Panel>}
           <Panel title="Log-uri factură">
             <EventLog events={events} fieldLabels={{ status: "Status", paid: "Plătit", payments: "Încasări", sentDate: "Dată expediere", efactura: "e-Factura", lines: "Rânduri", totals: "Totaluri", awb: "AWB", notes: "Note" }} />
           </Panel>

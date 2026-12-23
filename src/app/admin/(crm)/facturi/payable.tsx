@@ -37,7 +37,7 @@ export function PayForm({ id, d, action }: { id: string; d: PayableData; action:
   );
 }
 
-export function PaymentsPanel({ id, d, deleteAction, title = "Plăți" }: { id: string; d: PayableData; deleteAction: Action; title?: string }) {
+export function PaymentsPanel({ id, d, deleteAction, title = "Plăți", readOnly = false }: { id: string; d: PayableData; deleteAction: Action; title?: string; readOnly?: boolean }) {
   return (
     <Panel title={title} flush={!!d.payments?.length}>
       {d.payments?.length ? (
@@ -47,7 +47,7 @@ export function PaymentsPanel({ id, d, deleteAction, title = "Plăți" }: { id: 
             { key: "a", label: "Sumă", num: true, render: (p) => fmtMoney(p.amount, d.currency) },
             { key: "m", label: "Modalitate", hideBelow: "sm", render: (p) => PAYMENT_METHODS[p.method] },
             { key: "n", label: "Note", hideBelow: "md", render: (p) => <span className="muted">{p.note ?? "—"}</span> },
-            { key: "x", label: "", render: (p) => <ActionButton action={deleteAction} fields={{ id, paymentId: p.id }} confirm="Ștergi această plată?" className="a-btn a-btn-sm a-btn-ghost text-ink-3">Șterge</ActionButton> },
+            ...(readOnly ? [] : [{ key: "x", label: "", render: (p: NonNullable<PayableData["payments"]>[number]) => <ActionButton action={deleteAction} fields={{ id, paymentId: p.id }} confirm="Ștergi această plată?" className="a-btn a-btn-sm a-btn-ghost text-ink-3">Șterge</ActionButton> }]),
           ]}
           rows={d.payments}
           rowKey={(p) => p.id}
@@ -60,7 +60,7 @@ export function PaymentsPanel({ id, d, deleteAction, title = "Plăți" }: { id: 
 }
 
 /** Încărcare document primit (PDF / XML / imagine) + link către cel existent. */
-export function FilePanel({ id, file, action, title = "Document primit" }: { id: string; file?: { path: string; name: string }; action: Action; title?: string }) {
+export function FilePanel({ id, file, action, title = "Document primit", readOnly = false }: { id: string; file?: { path: string; name: string }; action: Action; title?: string; readOnly?: boolean }) {
   return (
     <Panel title={title}>
       {file ? (
@@ -70,7 +70,7 @@ export function FilePanel({ id, file, action, title = "Document primit" }: { id:
       ) : (
         <p className="mb-3 text-[0.875rem] text-ink-3">Nu există document încărcat.</p>
       )}
-      <ActionForm action={action} className="space-y-3" resetOnSuccess>
+      {readOnly ? null : <ActionForm action={action} className="space-y-3" resetOnSuccess>
         <input type="hidden" name="id" value={id} />
         <div>
           <label className="a-field-label" htmlFor="file">{file ? "Înlocuiește documentul" : "Încarcă documentul"}</label>
@@ -78,7 +78,7 @@ export function FilePanel({ id, file, action, title = "Document primit" }: { id:
           <p className="a-field-hint">PDF, XML sau imagine, maxim 20 MB.</p>
         </div>
         <div className="flex justify-end"><SubmitButton>Încarcă</SubmitButton></div>
-      </ActionForm>
+      </ActionForm>}
     </Panel>
   );
 }

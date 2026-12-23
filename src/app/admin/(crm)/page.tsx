@@ -180,7 +180,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const carrierNames = new Map(carrierRecs.map((c) => [c.id, c.data.name]));
   const now = nowMs();
   const liveOrders = buildLiveOrders(orders, new Map(routeRecs.map((r) => [r.id, r.data])), carrierNames, now);
-  const truckToday = buildTruckRows(orders, carrierNames, today, addDaysIso, now);
+  const truckToday = buildTruckRows(orders, carrierNames, today, addDaysIso, now, new Map(routeRecs.map((r) => [r.id, r.data])));
 
   /* KPIs */
   const live = orders.filter((o) => o.status !== "cancelled");

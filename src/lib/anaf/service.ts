@@ -127,9 +127,9 @@ export async function refreshInvoiceRec(store: TmsStore, actor: Actor, inv: TmsR
 }
 
 /** Sends every invoice that is still "not_validated", oldest first (max 20 per run). */
-export async function sendPendingInvoices(store: TmsStore, actor: Actor): Promise<{ sent: number; failed: number; remaining: number; errors: string[] }> {
+export async function sendPendingInvoices(store: TmsStore, actor: Actor, canSend?: (inv: TmsRecord<InvoiceData>) => boolean): Promise<{ sent: number; failed: number; remaining: number; errors: string[] }> {
   const pending = (await store.all<InvoiceData>("invoice"))
-    .filter((r) => r.data.efactura === "not_validated" && r.status !== "cancelled" && r.data.docType !== "proforma")
+    .filter((r) => r.data.efactura === "not_validated" && r.status !== "cancelled" && r.data.docType !== "proforma" && (!canSend || canSend(r)))
     .sort((a, b) => a.data.issueDate.localeCompare(b.data.issueDate));
   let sent = 0;
   let failed = 0;

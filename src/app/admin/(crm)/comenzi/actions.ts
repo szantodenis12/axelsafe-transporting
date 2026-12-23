@@ -23,6 +23,7 @@ import {
   type TransportType,
 } from "@/lib/tms/kinds";
 import { defaultSeries, nextDocNumber, seriesFor } from "@/lib/tms/settings";
+import { assertUnlocked } from "@/lib/tms/lock";
 import { fail, parseCargo, parseStops, parseTerms } from "./_components/parse";
 import { blankTerms } from "./_components/shared";
 import { stampsFor } from "./_components/status";
@@ -39,10 +40,11 @@ function bump(id?: string) {
 /** Create / update an order (form: new, edit, duplicate, from quote / lead). */
 export async function saveOrder(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = str(fd, "id");
     const existing = id ? await store.get<OrderData>(id) : null;
     if (id && (!existing || existing.kind !== "order")) return { error: "Comanda nu există." };
+    if (existing) assertUnlocked(user, "order", existing);
 
     const fieldErrors: Record<string, string> = {};
     const date = str(fd, "date") ?? "";
@@ -137,12 +139,13 @@ export async function saveOrder(_prev: ActionState, fd: FormData): Promise<Actio
 
 export async function setOrderStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const status = req(fd, "status");
     if (!isStatus(status)) return { error: "Status invalid." };
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", o); // moving away from "Finalizată" is owner-only
     if (o.status === status) return { ok: true };
     await store.update<OrderData>(id, { status, data: stampsFor(status, o.data) }, actor, { action: "status", message: ORDER_STATUS[status] });
     bump(id);
@@ -152,8 +155,11 @@ export async function setOrderStatus(_prev: ActionState, fd: FormData): Promise<
 
 export async function archiveOrder(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
-    await store.update(req(fd, "id"), { archived: true }, actor);
+    const { store, actor, user } = await tms();
+    const rec = await store.get<OrderData>(req(fd, "id"));
+    if (!rec || rec.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", rec);
+    await store.update(rec.id, { archived: true }, actor);
     bump();
     return { ok: true, redirectTo: "/admin/comenzi" };
   });
@@ -203,10 +209,11 @@ export async function createTransshipment(_prev: ActionState, fd: FormData): Pro
 
 export async function addExtraCost(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", o);
     const amount = num(fd, "amount");
     const date = str(fd, "date") ?? "";
     const fieldErrors: Record<string, string> = {};
@@ -233,10 +240,11 @@ export async function addExtraCost(_prev: ActionState, fd: FormData): Promise<Ac
 
 export async function removeExtraCost(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", o);
     await store.update<OrderData>(id, { data: { extraCosts: (o.data.extraCosts ?? []).filter((c) => c.id !== req(fd, "costId")) } }, actor, { action: "updated", message: "Cost adițional șters" });
     bump(id);
     return { ok: true };
@@ -245,10 +253,11 @@ export async function removeExtraCost(_prev: ActionState, fd: FormData): Promise
 
 export async function saveTrip(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", o);
     const trip = clean<NonNullable<OrderData["trip"]>>({
       ...o.data.trip,
       startAt: localInputToIso(str(fd, "startAt")),
@@ -267,11 +276,12 @@ export async function saveTrip(_prev: ActionState, fd: FormData): Promise<Action
 /** Toggle "efectuat" on a stop (index into data.stops). */
 export async function toggleStopDone(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const index = int(fd, "index") ?? -1;
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order" || !o.data.stops[index]) return { error: "Locația nu există." };
+    assertUnlocked(user, "order", o);
     const stops = o.data.stops.map((s, i) => (i === index ? { ...s, doneAt: s.doneAt ? undefined : new Date().toISOString() } : s));
     const s = stops[index];
     await store.update<OrderData>(id, { data: { stops } }, actor, { action: "updated", message: `${s.kind === "load" ? "Încărcare" : "Descărcare"} ${s.city}: ${s.doneAt ? "efectuată" : "anulat efectuat"}` });
@@ -288,6 +298,7 @@ export async function uploadOrderDoc(_prev: ActionState, fd: FormData): Promise<
     const id = req(fd, "id");
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", o);
     const docType = req(fd, "docType") as OrderDocType;
     const file = fd.get("file");
     if (!(docType in ORDER_DOC_TYPES)) return fail({ docType: "Alege tipul documentului." });
@@ -304,11 +315,12 @@ export async function uploadOrderDoc(_prev: ActionState, fd: FormData): Promise<
 
 export async function deleteOrderDoc(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
-    const { store, actor } = await tms();
+    const { store, actor, user } = await tms();
     const id = req(fd, "id");
     const path = req(fd, "path");
     const o = await store.get<OrderData>(id);
     if (!o || o.kind !== "order") return { error: "Comanda nu există." };
+    assertUnlocked(user, "order", o);
     const f = (o.data.files ?? []).find((x) => x.path === path);
     if (!f) return { error: "Documentul nu există." };
     await store.deleteFile(path).catch(() => undefined);

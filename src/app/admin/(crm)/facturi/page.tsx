@@ -4,6 +4,8 @@ import { AlertTriangle, FileText, Plus, Wallet } from "lucide-react";
 import { Badge, DataTable, EmptyState, FilterBar, FilterSelect, Kpi, PageHeader, Pagination, Panel, StatusBadge, qs, type Column } from "@/components/admin/kit";
 import { fmtByCurrency, fmtDate, fmtMoney, sumByCurrency } from "@/lib/tms/format";
 import { EFACTURA_STATUS, INVOICE_DOC_TYPES, INVOICE_STATUS, round2, today, type ClientData, type InvoiceData } from "@/lib/tms/kinds";
+import { isLocked } from "@/lib/tms/lock";
+import { LockIcon } from "@/components/admin/LockNotice";
 import { tms } from "@/lib/tms/store";
 import type { TmsRecord } from "@/lib/tms/types";
 import { dueAfterSend, isReceivable } from "./shared";
@@ -48,7 +50,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: SP 
       label: "Serie / Număr",
       render: (r) => (
         <Link href={`/admin/facturi/${r.id}`} className="row-link tabular">
-          {r.number}
+          {r.number}{isLocked("invoice", r) ? <> <LockIcon /></> : null}
         </Link>
       ),
     },

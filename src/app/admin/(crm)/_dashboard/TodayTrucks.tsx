@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Truck } from "lucide-react";
-import { DataTable, EmptyState, StatusBadge, type Column } from "@/components/admin/kit";
+import { Badge, DataTable, EmptyState, StatusBadge, type Column } from "@/components/admin/kit";
+import { TripProgressBar } from "@/components/admin/TripProgressBar";
 import type { TruckRow } from "./live";
 
 export function TodayTrucks({ rows, upcoming }: { rows: TruckRow[]; upcoming: boolean }) {
@@ -17,6 +18,24 @@ export function TodayTrucks({ rows, upcoming }: { rows: TruckRow[]; upcoming: bo
       ),
     },
     { key: "doing", label: "Ce face azi", render: (r) => r.doing },
+    {
+      key: "progress",
+      label: "Parcurs / ETA",
+      hideBelow: "md",
+      render: (r) =>
+        r.progress ? (
+          <div className="min-w-[150px]">
+            <div className="mb-1 flex items-center justify-between gap-2 text-[0.8125rem]">
+              <span className="tabular font-medium">{r.progress.pct}%{r.progress.estimate ? <span className="ml-1 text-[0.6875rem] font-normal text-ink-3">est.</span> : null}</span>
+              {r.progress.label ? <Badge tone={r.progress.tone}>{r.progress.label}</Badge> : null}
+            </div>
+            <TripProgressBar pct={r.progress.pct} tone={r.progress.tone} />
+            <div className="mt-1 whitespace-nowrap text-[0.75rem] text-ink-3">ETA {r.progress.eta}</div>
+          </div>
+        ) : (
+          <span className="muted">—</span>
+        ),
+    },
     { key: "status", label: "Status", render: (r) => <StatusBadge kind="order" status={r.status} /> },
     {
       key: "go",
