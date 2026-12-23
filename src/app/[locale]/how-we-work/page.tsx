@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { altFor } from "@/content/copy/alts";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/pages/PageHero";
 import { RoleDiagram } from "@/components/pages/RoleDiagram";
@@ -45,7 +46,7 @@ export default async function HowWeWorkPage({ params }: PageProps<"/[locale]/how
         text={t.hero.text}
         image={{
           src: "/media/terminal-docks.jpg",
-          alt: "Row of semi-trailers backed into the loading docks of a logistics terminal on a wet evening.",
+          alt: altFor(locale, "Row of semi-trailers backed into the loading docks of a logistics terminal on a wet evening."),
           position: "object-[50%_42%]",
         }}
       />

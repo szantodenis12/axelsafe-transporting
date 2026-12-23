@@ -1,4 +1,5 @@
 import { factL } from "@/content/facts";
+import { altFor } from "@/content/copy/alts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/pages/PageHero";
@@ -65,7 +66,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         text={t.hero.text}
         image={{
           src: "/media/yard-overhead.jpg",
-          alt: "Overhead night view of semi-trailers parked in ordered rows at a truck yard.",
+          alt: altFor(locale, "Overhead night view of semi-trailers parked in ordered rows at a truck yard."),
           position: "object-[55%_40%]",
         }}
       />

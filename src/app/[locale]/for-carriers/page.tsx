@@ -1,4 +1,5 @@
 import { factL } from "@/content/facts";
+import { altFor } from "@/content/copy/alts";
 import { FaqSection } from "@/components/sections/FaqSection";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -43,7 +44,7 @@ export default async function ForCarriersPage({ params }: PageProps<"/[locale]/f
         primary={{ href: href(locale, "forCarriers", anchors.carrierForm), label: t.hero.cta }}
         image={{
           src: "/media/trailer-detail.jpg",
-          alt: "Rain-soaked curtainsider trailer with tensioned straps, lit by the lamps of a depot at night.",
+          alt: altFor(locale, "Rain-soaked curtainsider trailer with tensioned straps, lit by the lamps of a depot at night."),
           position: "object-[62%_center]",
         }}
       />

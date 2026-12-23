@@ -1,4 +1,5 @@
 import { factL } from "@/content/facts";
+import { altFor } from "@/content/copy/alts";
 import { EquipmentSection } from "@/components/showcase/EquipmentSection";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -70,7 +71,7 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
         primary={{ href: href(locale, "contact", anchors.quote), label: t.hero.cta }}
         image={{
           src: "/media/interchange-night.jpg",
-          alt: "Aerial long exposure of a motorway interchange at night, light trails crossing on several levels.",
+          alt: altFor(locale, "Aerial long exposure of a motorway interchange at night, light trails crossing on several levels."),
           position: "object-[62%_45%]",
         }}
       />
@@ -106,7 +107,7 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
             label: s.cta,
             arrow: s.ctaTarget === "contact" ? "right" : "diag",
           }}
-          image={coreImages[i]}
+          image={{ ...coreImages[i], alt: altFor(locale, coreImages[i].alt) }}
           flip={i % 2 === 1}
         />
       ))}
@@ -149,7 +150,7 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
                 <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] border border-line bg-surface">
                   <Image
                     src={equipmentImages[i].src}
-                    alt={equipmentImages[i].alt}
+                    alt={altFor(locale, equipmentImages[i].alt)}
                     fill
                     quality={85}
                     sizes="(min-width: 768px) 33vw, 100vw"

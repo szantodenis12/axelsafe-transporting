@@ -115,6 +115,7 @@ export const ro: Dictionary = {
       primary: "Solicită o ofertă",
       secondary: "Vezi serviciile noastre",
       micro: ["Din 2018 în transporturi", "Aproximativ 100 de curse lunar", "Dispecerat disponibil 24/7"],
+      scroll: "Derulează",
     },
     intro: {
       eyebrow: "02 / ORGANIZARE ȘI COORDONARE TRANSPORT",
@@ -456,7 +457,7 @@ export const ro: Dictionary = {
       paragraphs: [
         "AXEL SAFE TRANSPORTING colaborează cu operatori care dispun de capacitate de transport, documentație valabilă și experiență în transportul rutier de marfă.",
         "Suntem interesați de parteneriate cu firme care operează semiremorci cu prelată, frigorifice sau mega, pe rute europene.",
-        "Ne dorim colaborări bazate pe respectarea condițiilor agreate, comunicare eficientă și continuitate.",
+        "Ne dorim colaborări bazate pe respectarea condițiilor convenite, comunicare eficientă și continuitate.",
       ],
     },
     process: {
@@ -515,7 +516,7 @@ export const ro: Dictionary = {
       paragraphs: [
         "Transportatorul independent efectuează transportul folosind vehiculele, personalul și documentele proprii.",
         "AXEL SAFE TRANSPORTING gestionează selectarea transportatorului, confirmarea condițiilor de colaborare și coordonarea comunicării până la livrare.",
-        "Pe lângă asigurarea CMR a transportatorului, compania precizează că marfa beneficiază de asigurare, în condițiile aplicabile transportului.",
+        "Pe lângă asigurarea de răspundere CMR a transportatorului, marfa beneficiază de o asigurare distinctă, în limitele și condițiile prevăzute în polița aplicabilă.",
       ],
       guideLink: "Ghid: casă de expediții, transportator sau bursă de transport",
     },
@@ -644,6 +645,12 @@ export const ro: Dictionary = {
       },
       units: { m: "m", t: "t", m3: "m³" },
       topView: "Vedere de sus · platformă de 13,6 m",
+      tabsLabel: "Tipuri de semiremorci",
+      altByType: {
+        curtainsider: "Semiremorcă cu prelată, cu prelata laterală deschisă la o rampă de încărcare.",
+        refrigerated: "Semiremorcă frigorifică cu agregatul de răcire montat în față, parcată noaptea.",
+        mega: "Semiremorcă mega cu șasiu coborât și înălțime interioară mărită, într-o curte logistică.",
+      },
     },
     enquiry: {
       label: "Exemplu de cerere",
@@ -730,7 +737,7 @@ export const ro: Dictionary = {
       },
       {
         q: "Pot modifica adresa sau data de livrare după confirmarea cursei?",
-        a: "Modificările pot fi analizate împreună cu transportatorul. Posibilitatea efectuării lor depinde de stadiul cursei, disponibilitate și condițiile comerciale agreate. În anumite situații pot apărea costuri suplimentare.",
+        a: "Modificările pot fi analizate împreună cu transportatorul. Posibilitatea efectuării lor depinde de stadiul cursei, disponibilitate și condițiile comerciale convenite. În anumite situații pot apărea costuri suplimentare.",
       },
       {
         q: "Ce documente sunt necesare pentru un transport rutier internațional?",
@@ -767,11 +774,6 @@ export const ro: Dictionary = {
         a: "Ne uităm peste date și te contactăm să vorbim despre curse și condiții. Dacă ne potrivim, te sunăm când avem marfă pe rutele tale.",
       },
     ],
-  },
-
-  legal: {
-    reviewNote:
-      "Această pagină este o ciornă pregătită pentru verificare juridică. Nu este textul final și trebuie revizuită înainte de publicare.",
   },
 
   common: {

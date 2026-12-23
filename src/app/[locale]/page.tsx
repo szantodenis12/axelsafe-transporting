@@ -1,4 +1,5 @@
 import { getExtras } from "@/content/copy/extras";
+import { altFor } from "@/content/copy/alts";
 import { factL } from "@/content/facts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -52,6 +53,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         }}
         intro={{ ...t.intro, cta: { href: href(locale, "about"), label: t.intro.cta } }}
         originLabel={t.network.origin}
+        locale={locale}
         networkPanel={
           <div className="rounded-[20px] border border-line-strong bg-bg/85 p-6 md:p-7">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:gap-x-12">
@@ -93,6 +95,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           text: c.text,
           href: href(locale, "services", c.anchor),
           ...serviceImages[i],
+          alt: altFor(locale, serviceImages[i].alt),
         }))}
       />
 
@@ -105,12 +108,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <ExampleEnquiry
             t={dict.showcase.enquiry}
             originLabel={t.network.origin}
+            locale={locale}
             cta={{ href: href(locale, "contact", anchors.quote), label: t.process.cta }}
           />
         }
       />
 
-      <CarrierBand t={t.carriers} cta={{ href: href(locale, "forCarriers"), label: t.carriers.cta }} />
+      <CarrierBand t={t.carriers} imageAlt={altFor(locale, "A single articulated truck crossing a motorway viaduct above a misty alpine valley at blue hour.")} cta={{ href: href(locale, "forCarriers"), label: t.carriers.cta }} />
 
       <FaqSection title={dict.faq.title} items={dict.faq.shippers} cta={{ href: href(locale, "contact", anchors.quote), label: dict.nav.cta }} />
 

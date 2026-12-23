@@ -2,7 +2,7 @@ import type { PageExtras } from "./extras";
 
 /** Page sections added 13.11.2026 (Roland's texts) that sit outside the Dictionary shape. Translated from roExtra. Same shape in en/ro. */
 export const esExtra: PageExtras = {
-  contact: { officeHeading: "Oficina", transportHeading: "Transporte y tráfico" },
+  contact: { officeHeading: "Oficina", transportHeading: "Transporte y coordinación logística" },
   vetting: {
     checkTitles: [
       "Registro de la empresa y licencia de transporte",
@@ -31,6 +31,6 @@ export const esExtra: PageExtras = {
     },
   },
   home: {
-    reach: { before: "Junto con nuestros más de 30 socios, cada mes recorremos más de", value: "1 millón de km", after: "por las rutas europeas." },
+    reach: { before: "Junto con nuestros más de 30 transportistas colaboradores, cada mes recorremos más de", value: "1 millón de km", after: "por las rutas europeas." },
   },
 };

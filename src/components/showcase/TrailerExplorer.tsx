@@ -15,7 +15,10 @@ type Props = {
     units: { m: string; t: string; m3: string };
     note: string;
     topView: string;
+    tabsLabel: string;
+    altByType: Record<TypeKey, string>;
   };
+  locale: string;
 };
 
 /**
@@ -42,7 +45,9 @@ const plan = Array.from({ length: 33 }, (_, i) => ({
 
 const max = { height: 3.0, payload: 24, volume: 100 };
 
-export function TrailerExplorer({ types, specs, t }: Props) {
+export function TrailerExplorer({ types, specs, t, locale }: Props) {
+  /** Decimal separator follows the page language: comma in ES/RO, dot in EN. */
+  const dec = (s: string) => (locale === "en" ? s : s.replace(".", ","));
   const [active, setActive] = useState<TypeKey>(types[0].key);
   const [inView, setInView] = useState(false);
   const [cycle, setCycle] = useState(0);
@@ -71,16 +76,16 @@ export function TrailerExplorer({ types, specs, t }: Props) {
   const ph = ((pw / PALLET_RATIO) * IMG_RATIO); // pallet height in % of image height
 
   const bars = [
-    { label: t.labels.length, value: `${spec.length.toLocaleString("en")} ${t.units.m}`, pct: spec.length / 13.6 },
+    { label: t.labels.length, value: `${dec(spec.length.toLocaleString("en"))} ${t.units.m}`, pct: spec.length / 13.6 },
     { label: t.labels.payload, value: `${spec.payload} ${t.units.t}`, pct: spec.payload / max.payload },
-    { label: t.labels.height, value: `${spec.height.toFixed(1)} ${t.units.m}`, pct: spec.height / max.height },
+    { label: t.labels.height, value: `${dec(spec.height.toFixed(1))} ${t.units.m}`, pct: spec.height / max.height },
     { label: t.labels.volume, value: `≈ ${spec.volume} ${t.units.m3}`, pct: spec.volume / max.volume },
   ];
 
   return (
     <div ref={ref} className="card-glow overflow-hidden p-4 md:p-8 lg:p-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label="Trailer types" className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label={t.tabsLabel} className="flex flex-wrap gap-2">
           {types.map((x) => (
             <button
               key={x.key}
@@ -96,7 +101,7 @@ export function TrailerExplorer({ types, specs, t }: Props) {
           ))}
         </div>
         <span className="t-label !text-ink-3">
-          {spec.pallets} {t.labels.pallets} · {spec.length.toLocaleString("en")} {t.units.m}
+          {spec.pallets} {t.labels.pallets} · {dec(spec.length.toLocaleString("en"))} {t.units.m}
         </span>
       </div>
 
@@ -107,7 +112,7 @@ export function TrailerExplorer({ types, specs, t }: Props) {
           <Image
             key={stage.src}
             src={stage.src}
-            alt={current.title}
+            alt={t.altByType[active]}
             fill
             quality={85}
             sizes="(min-width: 1440px) 1300px, 92vw"
@@ -119,7 +124,7 @@ export function TrailerExplorer({ types, specs, t }: Props) {
             style={{ left: `${stage.marker}%`, top: `${stage.top}%`, height: `${stage.deck - stage.top}%` }}
           >
             <span className="absolute right-2 top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] text-accent md:text-[11px]">
-              {spec.height.toFixed(1)} {t.units.m}
+              {dec(spec.height.toFixed(1))} {t.units.m}
             </span>
           </div>
           {inView && (
@@ -171,7 +176,7 @@ export function TrailerExplorer({ types, specs, t }: Props) {
               <path d={`M${DECK.x} ${DECK.y + DECK.h + 18} H ${DECK.x + DECK.w}`} />
               <path d={`M${DECK.x} ${DECK.y + DECK.h + 12} v12 M${DECK.x + DECK.w} ${DECK.y + DECK.h + 12} v12`} />
               <text x={DECK.x + DECK.w / 2} y={DECK.y + DECK.h + 40} textAnchor="middle" stroke="none">
-                {spec.length.toLocaleString("en")} {t.units.m} · {spec.pallets} EUR
+                {dec(spec.length.toLocaleString("en"))} {t.units.m} · {spec.pallets} EUR
               </text>
             </g>
           </svg>

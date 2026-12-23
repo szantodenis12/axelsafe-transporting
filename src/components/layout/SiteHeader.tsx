@@ -79,11 +79,11 @@ export function SiteHeader({
       {/* xl: three columns, so the nav stays centred while there is room and only shifts left
           (instead of sliding under the buttons) when a long CTA label leaves too little space. */}
       <div className="wrap relative flex h-[var(--header-h)] items-center justify-between gap-6 xl:grid xl:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] xl:gap-4">
-        <Link href={homeHref} aria-label="AXEL SAFE TRANSPORTING — Home" className="relative z-10 rounded-md xl:justify-self-start">
+        <Link href={homeHref} aria-label={`AXEL SAFE TRANSPORTING — ${locale === "es" ? "Inicio" : locale === "ro" ? "Acasă" : "Home"}`} className="relative z-10 rounded-md xl:justify-self-start">
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:block">
+        <nav aria-label={locale === "es" ? "Principal" : locale === "ro" ? "Principal" : "Main"} className="hidden xl:block">
           <ul
             className={`flex items-center gap-1 rounded-full border p-1.5 transition-colors duration-500 ${
               scrolled ? "border-line-strong bg-bg-2/90" : "border-line bg-bg-2/30"
@@ -144,7 +144,7 @@ export function SiteHeader({
         className="fixed inset-0 top-0 z-0 overflow-y-auto overscroll-contain bg-bg/97 backdrop-blur-xl xl:hidden"
       >
         <nav
-          aria-label="Mobile"
+          aria-label={locale === "es" ? "Móvil" : locale === "ro" ? "Mobil" : "Mobile"}
           onClick={(e) => (e.target as Element).closest("a") && setOpen(false)} // same-page #hash links do not change the path, so close explicitly
           className="wrap flex min-h-full flex-col pt-[calc(var(--header-h)+clamp(8px,3svh,32px))] pb-[max(2.5rem,env(safe-area-inset-bottom))]"
         >

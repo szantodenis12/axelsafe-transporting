@@ -1,10 +1,10 @@
 import type { LegalDoc, LegalBlock } from "@/content/legal/en";
 
 /**
- * Quiet typographic layout for the legal drafts: title, visible review callout,
+ * Quiet typographic layout for the legal pages: title, last-updated line,
  * table of contents (sticky on desktop) and numbered sections.
  */
-export function LegalDocument({ doc, reviewNote }: { doc: LegalDoc; reviewNote: string }) {
+export function LegalDocument({ doc, contentsLabel }: { doc: LegalDoc; contentsLabel: string }) {
   return (
     <article className="relative">
       <header className="wrap pt-[calc(var(--header-h)+64px)] pb-14 md:pt-[calc(var(--header-h)+96px)] md:pb-20">
@@ -23,21 +23,12 @@ export function LegalDocument({ doc, reviewNote }: { doc: LegalDoc; reviewNote: 
             </p>
           </div>
         </div>
-
-        <div
-          role="note"
-          className="fade-up mt-12 grid gap-4 rounded-[16px] border border-amber-200/30 bg-amber-200/[0.05] p-6 md:mt-16 md:grid-cols-[auto_1fr] md:items-start md:gap-8 md:p-7"
-          style={{ "--d": "0.65s" } as React.CSSProperties}
-        >
-          <p className="t-label whitespace-nowrap !text-amber-100">Draft for legal review</p>
-          <p className="t-small max-w-[70ch] !text-amber-50/85">{reviewNote}</p>
-        </div>
       </header>
 
       <div className="wrap grid-12 gap-y-12 pb-[clamp(96px,12vw,180px)]">
-        <nav aria-label="Contents" className="col-span-12 lg:col-span-3">
+        <nav aria-label={contentsLabel} className="col-span-12 lg:col-span-3">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+40px)]">
-            <p className="t-label">Contents</p>
+            <p className="t-label">{contentsLabel}</p>
             <ol className="mt-5 border-t border-line">
               {doc.sections.map((s, i) => (
                 <li key={s.id} className="border-b border-line">

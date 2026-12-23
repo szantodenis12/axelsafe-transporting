@@ -1,6 +1,5 @@
 /**
- * LEGAL PAGES (ES): privacy + cookies translated from ./ro.ts (13.11.2026); terms are still the earlier structural draft.
- * Not final legal text. Every unconfirmed item is marked "[por confirmar]" in the visible copy.
+ * LEGAL PAGES (ES): privacy + cookies translated from ./ro.ts (13.11.2026); approved revision 23.12.2026.
  * Verified identifiers come from companyData; nothing here asserts facts that are not in that file.
  * Section `id`s are identical to en.ts / ro.ts.
  */
@@ -11,8 +10,7 @@ import type { LegalDoc } from "./en";
 const office = factL("registeredOffice", "es");
 const legalName = fact("legalName");
 const addressLine = `${office.street}, ${office.postalCode} ${office.city}, ${office.county}, ${office.country}`;
-const TBC = "[por confirmar]";
-const UPDATED = "13.11.2026";
+const UPDATED = "23.12.2026";
 
 const controllerTable = [
   ["Responsable del tratamiento", legalName],
@@ -273,8 +271,8 @@ export const termsOfUse: LegalDoc = {
   key: "terms",
   eyebrow: "LEGAL / CONDICIONES",
   title: "Condiciones de uso",
-  description: `Las condiciones en las que ${legalName} pone a disposición este sitio web.`,
-  status: `Versión: borrador para revisión jurídica · Última actualización: ${TBC}`,
+  description: `Las condiciones en las que este sitio web es puesto a disposición por ${legalName}`,
+  status: `Última actualización: ${UPDATED}`,
   sections: [
     {
       id: "operator",
@@ -322,7 +320,7 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: `Los textos, gráficos, logotipos y fotografías de este sitio web pertenecen a ${legalName} o se utilizan bajo licencia ${TBC}. Puede consultar e imprimir las páginas para el uso propio de su empresa. Cualquier otra reproducción requiere nuestra autorización previa por escrito.`,
+          text: `Los textos, gráficos, logotipos y fotografías de este sitio web pertenecen a ${legalName} o se utilizan bajo licencia. Puede consultar e imprimir las páginas para uso interno de la empresa a la que representa. Cualquier otra reproducción requiere nuestra autorización previa por escrito.`,
         },
       ],
     },
@@ -349,7 +347,7 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: `Estas condiciones se rigen por la legislación rumana. Las controversias relativas al uso de este sitio web se someten a los tribunales competentes de Rumanía ${TBC}, sin perjuicio de las normas imperativas que reconozcan a los consumidores u otras partes el derecho a un fuero distinto.`,
+          text: `Estas condiciones se rigen por la legislación rumana. Las controversias relativas al uso de este sitio web se someten a los tribunales competentes de Rumanía, sin perjuicio de las normas imperativas que reconozcan a los consumidores u otras partes el derecho a un fuero distinto.`,
         },
       ],
     },

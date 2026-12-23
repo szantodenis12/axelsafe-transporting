@@ -8,6 +8,8 @@ import overlay from "@/content/generated/hero-overlay.json";
 import { CropFlow } from "./CropFlow";
 
 type Props = {
+  /** Site locale, so the map's city labels are localised (G4). */
+  locale?: string;
   t: {
     label: string;
     route: { from: string; to: string; distance: string };
@@ -54,7 +56,7 @@ function useExampleDates(fallback: string) {
  * Route board: map panel (crop of the hero Earth + road network, same coordinates) + one example
  * enquiry moving through the four steps. Clearly labelled as an example — not a tracking product.
  */
-export function ExampleEnquiry({ t, originLabel, cta }: Props) {
+export function ExampleEnquiry({ t, originLabel, cta, locale = "en" }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const dates = useExampleDates(t.dates);
@@ -78,6 +80,7 @@ export function ExampleEnquiry({ t, originLabel, cta }: Props) {
       <div className="relative min-h-[300px] max-md:min-h-[190px] overflow-hidden border-b border-line lg:col-span-7 lg:min-h-[520px] lg:border-r lg:border-b-0 [will-change:transform] [&_[data-net-flow]]:hidden [&_[data-net-labels]]:z-[2]">
         <EarthFrame
           originLabel={originLabel}
+          locale={locale}
           revealed
           style={{ width: "300%", left: "-171%", top: "-118%" }}
         >

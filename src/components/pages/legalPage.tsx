@@ -7,8 +7,10 @@ import { legalDocs as legalRo } from "@/content/legal/ro";
 import { legalDocs as legalEs } from "@/content/legal/es";
 
 const legalByLocale = { en: legalEn, ro: legalRo, es: legalEs } as const;
-import { getDictionary, type Locale } from "@/lib/i18n";
+import { type Locale } from "@/lib/i18n";
 import { JsonLd, pageMetadata } from "@/lib/seo";
+
+const contentsLabel: Record<Locale, string> = { en: "Contents", ro: "Cuprins", es: "Índice" };
 
 type LegalKey = keyof typeof legalEn;
 
@@ -23,11 +25,10 @@ export function legalMetadata(locale: Locale, key: LegalKey): Metadata {
 
 export function LegalPage({ locale, docKey }: { locale: Locale; docKey: LegalKey }) {
   const doc = legalByLocale[locale][docKey];
-  const t = getDictionary(locale);
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(locale, [{ key: docKey, name: doc.title }])} />
-      <LegalDocument doc={doc} reviewNote={t.legal.reviewNote} />
+      <LegalDocument doc={doc} contentsLabel={contentsLabel[locale]} />
     </>
   );
 }

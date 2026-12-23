@@ -87,7 +87,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary["foote
             </dl>
 
             <p className="t-label mt-10">{t.social}</p>
-            <SocialIcons className="mt-4" />
+            <SocialIcons className="mt-4" locale={locale} />
           </div>
 
           <div className="col-span-12 lg:col-span-8">
@@ -286,7 +286,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary["foote
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-          <SocialIcons />
+          <SocialIcons locale={locale} />
           <a
             href="#main"
             className="inline-flex min-h-[44px] items-center gap-2 font-mono text-[0.6875rem] tracking-[0.04em] text-ink-2 transition-colors hover:text-ink"

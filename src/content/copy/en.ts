@@ -112,6 +112,7 @@ export const en = {
       primary: "Request a quote",
       secondary: "See our services",
       micro: ["In freight transport since 2018", "Around 100 shipments a month", "Dispatch available 24/7"],
+      scroll: "Scroll",
     },
     intro: {
       eyebrow: "02 / TRANSPORT ORGANISATION AND COORDINATION",
@@ -183,7 +184,7 @@ export const en = {
       title: "From request to delivery, in four steps.",
       text: "",
       steps: [
-        { title: "Tell us what needs to be moved", text: "We need the loading place, the destination, the type of goods, weight, volume and the period when the transport has to take place." },
+        { title: "Tell us what needs to be moved", text: "We need the collection and delivery locations, the type of goods, weight, volume and the period when the transport has to take place." },
         { title: "We look for a suitable option", text: "We check the availability of carriers in our network and choose the options that match your requirements." },
         { title: "We agree all the details", text: "We send you the rate and the transport conditions. Once you confirm, we set the loading and unloading schedule with the carrier." },
         { title: "We stay in touch until delivery", text: "We coordinate communication during the trip and send you the updates you need until delivery is confirmed." },
@@ -512,7 +513,7 @@ export const en = {
       paragraphs: [
         "The independent carrier performs the transport using its own vehicles, staff and documents.",
         "AXEL SAFE TRANSPORTING handles the choice of carrier, confirms the terms of cooperation and coordinates communication until delivery.",
-        "In addition to the carrier's CMR insurance, the company states that the cargo is insured, under the conditions that apply to the transport.",
+        "In addition to the carrier's CMR liability insurance, separate cargo insurance coverage is provided subject to the applicable policy terms and conditions.",
       ],
       guideLink: "Guide: freight forwarder, carrier or freight exchange",
     },
@@ -553,8 +554,8 @@ export const en = {
         contactPerson: "Contact person",
         email: "Email address",
         phone: "Phone number",
-        pickupLocation: "Loading place",
-        deliveryLocation: "Delivery place",
+        pickupLocation: "Collection location",
+        deliveryLocation: "Delivery location",
         cargoDescription: "Description of the goods",
         weight: "Approximate weight and dimensions",
         pickupDate: "Preferred loading date",
@@ -585,7 +586,7 @@ export const en = {
     },
     /** Quick request: route and phone only. */
     quick: {
-      fields: { contactPerson: "Name", phone: "Phone", pickupLocation: "Loading place", deliveryLocation: "Destination", note: "Additional information" },
+      fields: { contactPerson: "Name", phone: "Phone", pickupLocation: "Collection location", deliveryLocation: "Delivery location", note: "Additional information" },
       submit: "Send quick request",
     },
     /** We call you. */
@@ -641,6 +642,8 @@ export const en = {
       },
       units: { m: "m", t: "t", m3: "m³" },
       topView: "Top view · 13.6 m deck",
+      tabsLabel: "Trailer types",
+      altByType: { curtainsider: "Curtainsider semi-trailer (Tautliner)", refrigerated: "Refrigerated semi-trailer", mega: "Mega semi-trailer" },
     },
     enquiry: {
       label: "Example request",
@@ -683,7 +686,7 @@ export const en = {
       },
       {
         q: "How can I request a quote for international freight?",
-        a: "You can contact us through the form on the website or using the details on the contact page. To prepare a quote, we need the loading place, the destination, the type of goods, weight, dimensions and the requested date.",
+        a: "You can contact us through the form on the website or using the details on the contact page. To prepare a quote, we need the collection and delivery locations, the type of goods, weight, dimensions and the requested date.",
       },
       {
         q: "How soon will I receive a transport quote?",
@@ -764,11 +767,6 @@ export const en = {
         a: "We look over your details and contact you to talk about trips and terms. If we are a good fit, we call you when we have loads on your routes.",
       },
     ],
-  },
-
-  legal: {
-    reviewNote:
-      "This page is a draft prepared for legal review. It is not the final text and must be reviewed before publication.",
   },
 
   common: {

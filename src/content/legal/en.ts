@@ -1,7 +1,6 @@
 /**
- * LEGAL PAGES — STRUCTURAL DRAFTS for professional legal review.
+ * LEGAL PAGES — approved by AXEL SAFE TRANSPORTING, revision 23.12.2026.
  * Privacy and cookie policies translated from the RO source (legal/ro.ts, 13.11.2026).
- * Terms of use: unconfirmed items are marked "[to be confirmed]" in the visible copy.
  * Verified identifiers come from companyData; nothing here asserts facts that are not in that file.
  */
 import { companyData, fact } from "@/content/companyData";
@@ -26,8 +25,7 @@ export type LegalDoc = {
 const office = fact("registeredOffice");
 const legalName = fact("legalName");
 const addressLine = `${office.street}, ${office.postalCode} ${office.city}, ${office.county}, ${office.country}`;
-const TBC = "[to be confirmed]";
-const UPDATED = "13.11.2026";
+const UPDATED = "23 December 2026";
 
 const controllerTable = [
   ["Controller", legalName],
@@ -288,8 +286,8 @@ export const termsOfUse: LegalDoc = {
   key: "terms",
   eyebrow: "LEGAL / TERMS",
   title: "Terms of Use",
-  description: `The conditions under which this website is made available by ${legalName}.`,
-  status: `Version: draft for legal review · Last updated: ${TBC}`,
+  description: `The conditions under which this website is made available by ${legalName}`,
+  status: `Last updated: ${UPDATED}`,
   sections: [
     {
       id: "operator",
@@ -337,7 +335,7 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: `The texts, graphics, logos and photographs on this website belong to ${legalName} or are used under licence ${TBC}. You may view and print pages for your own business use. Any other reproduction requires our prior written permission.`,
+          text: `The texts, graphics, logos and photographs on this website belong to ${legalName} or are used under licence. You may view and print pages for your own business use. Any other reproduction requires our prior written permission.`,
         },
       ],
     },
@@ -364,7 +362,7 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: `These terms are governed by Romanian law. Disputes relating to the use of this website are subject to the competent courts of Romania ${TBC}, without prejudice to mandatory rules that give consumers or other parties the right to a different forum.`,
+          text: `These terms are governed by Romanian law. Disputes relating to the use of this website are subject to the competent courts of Romania, without prejudice to mandatory rules that give consumers or other parties the right to a different forum.`,
         },
       ],
     },

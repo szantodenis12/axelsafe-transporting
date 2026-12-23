@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { altFor } from "@/content/copy/alts";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/pages/PageHero";
 import { RoleDiagram } from "@/components/pages/RoleDiagram";
@@ -40,7 +41,7 @@ export default async function VettingPage({ params }: PageProps<"/[locale]/how-w
         primary={{ href: href(locale, "contact", anchors.quote), label: t.finalCta.cta }}
         image={{
           src: "/media/equipment-curtainsider.jpg",
-          alt: "White curtainsider truck parked on a wet, floodlit yard at dusk.",
+          alt: altFor(locale, "White curtainsider truck parked on a wet, floodlit yard at dusk."),
           position: "object-[64%_center]",
         }}
       />

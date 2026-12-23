@@ -7,16 +7,18 @@ import { MobileEyebrow } from "@/components/ui/MobileEyebrow";
 export function CarrierBand({
   t,
   cta,
+  imageAlt,
 }: {
   t: { eyebrow: string; title: string; paragraphs: readonly string[] };
   cta: { href: string; label: string };
+  imageAlt: string;
 }) {
   return (
     <section className="relative isolate flex min-h-[100svh] items-start overflow-hidden max-md:min-h-0">
       <ParallaxLayer className="-z-20" feather="both" amount={16} zoom={0.07}>
         <Image
           src="/media/viaduct-dawn.jpg"
-          alt="A single articulated truck crossing a motorway viaduct above a misty alpine valley at blue hour."
+          alt={imageAlt}
           fill
           quality={90}
           /* oversized parallax layer + object-cover: drawn ~1.3-1.5x the viewport width; the source is 2560 */

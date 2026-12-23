@@ -82,9 +82,9 @@ export const guidesEs: GuidesContent = {
         },
       ],
       cta: {
-        title: "¿Tiene mercancía que enviar por Europa?",
-        text: "Organizamos el transporte con transportistas independientes cuyo seguro CMR confirmamos con la aseguradora antes de cargar. Envíenos la ruta y la mercancía.",
-        label: "Solicitar presupuesto",
+        title: "¿Tienes mercancía que enviar por Europa?",
+        text: "Organizamos el transporte con transportistas independientes cuyo seguro CMR confirmamos con la aseguradora antes de cargar. Envíanos los datos de la ruta y de la mercancía.",
+        label: "Solicita un presupuesto",
       },
     },
 
@@ -92,7 +92,7 @@ export const guidesEs: GuidesContent = {
       title: "Cómo se forma el precio de un transporte por carretera",
       description:
         "Qué entra en un presupuesto de transporte por carretera: distancia, peso y metros lineales, tipo de semirremolque, retorno en vacío, peajes, combustible, fechas y temporada.",
-      lead: "Dos envíos con el mismo peso y la misma distancia pueden recibir presupuestos muy distintos. El precio de un transporte por carretera depende de algo más que los kilómetros. Estos son los factores que un transitario o un transportista sopesa antes de darle una cifra.",
+      lead: "Dos envíos con el mismo peso y la misma distancia pueden recibir presupuestos muy distintos. El precio de un transporte por carretera depende de algo más que los kilómetros. Estos son los factores que un transitario o un transportista sopesa antes de darte una cifra.",
       sections: [
         {
           heading: "Distancia y ruta",
@@ -152,9 +152,9 @@ export const guidesEs: GuidesContent = {
         },
       ],
       cta: {
-        title: "¿Necesita precio para una ruta?",
-        text: "Envíenos la ruta, la mercancía y las fechas. Con los datos completos, normalmente respondemos en menos de una hora.",
-        label: "Solicitar presupuesto",
+        title: "¿Necesitas un presupuesto para una ruta?",
+        text: "Envíanos los datos de la ruta, la mercancía y las fechas. Con los datos completos, normalmente respondemos en menos de una hora.",
+        label: "Solicita un presupuesto",
       },
     },
 
@@ -162,20 +162,20 @@ export const guidesEs: GuidesContent = {
       title: "Transitario, transportista, bolsa de cargas: quién hace qué",
       description:
         "Tres formas de mover mercancía por carretera: qué hace un transitario, qué hace un transportista y qué es una bolsa de cargas, y qué supone cada uno para el cargador.",
-      lead: "Si necesita transportar mercancía por carretera, puede tratar directamente con un transportista, trabajar con un transitario o publicar la carga en una bolsa de cargas. Los tres se confunden a menudo, y cada uno le deja a usted una parte distinta del trabajo.",
+      lead: "Si necesitas transportar mercancía por carretera, puedes tratar directamente con un transportista, trabajar con un transitario o publicar la carga en una bolsa de cargas. Los tres se confunden a menudo, y en cada caso, te corresponde una parte distinta del trabajo.",
       sections: [
         {
           heading: "El transportista",
           body: [
             "El transportista posee u opera los camiones y tiene contratados a los conductores. Realiza el transporte y, en rutas internacionales, cuenta con un seguro CMR que cubre su responsabilidad frente a la mercancía. Hay desde autónomos con un solo camión hasta empresas con cientos de vehículos.",
-            "Trabajar directamente con un transportista quita un eslabón de la cadena. Los límites son la capacidad y la cobertura: solo puede ofrecerle los camiones que tiene, en las rutas donde estén en ese momento. Si no tiene un camión libre para su fecha, tendrá que buscar en otro sitio.",
+            "Trabajar directamente con un transportista quita un eslabón de la cadena. Los límites son la capacidad y la cobertura: solo puede ofrecerte los camiones de los que dispone, en las rutas donde estén en ese momento. Si no tiene un camión disponible para la fecha que necesitas, tendrás que buscar otro transportista.",
           ],
         },
         {
           heading: "El transitario",
           body: [
             "El transitario (también llamado agencia u operador de transporte) organiza el transporte por cuenta del cargador y no necesita tener vehículos propios. Su trabajo es entender el envío, encontrar un transportista adecuado, acordar precio y condiciones y coordinar el transporte hasta la entrega.",
-            "Para el cargador, supone una sola solicitud y un solo interlocutor en lugar de llamar a varios transportistas. Un transitario debería verificar a los transportistas que contrata, porque responde ante usted de esa elección. Su margen está incluido en el precio que usted paga.",
+            "Para el cargador, supone una sola solicitud y un solo interlocutor en lugar de llamar a varios transportistas. Un transitario debería verificar a los transportistas que contrata, porque responde ante ti de esa elección. Su margen está incluido en el precio que pagas.",
           ],
         },
         {
@@ -195,14 +195,14 @@ export const guidesEs: GuidesContent = {
           heading: "Cómo trabaja AXEL SAFE TRANSPORTING",
           body: [
             "Somos un transitario. No tenemos camiones propios: el transporte lo realizan los más de 30 transportistas independientes con los que trabajamos, por toda Europa y el Reino Unido, sobre todo entre Rumanía y España. Organizamos unos 100 envíos al mes.",
-            "Antes de que un transportista reciba una de nuestras cargas, comprobamos su licencia comunitaria, confirmamos su seguro CMR con la aseguradora, revisamos la documentación del vehículo y nos aseguramos de que la empresa no esté en concurso de acreedores. Usted tiene un coordinador para cada envío y un equipo de tráfico que responde 24/7. La mercancía está asegurada.",
+            "Antes de que un transportista reciba una de nuestras cargas, comprobamos su licencia comunitaria, confirmamos su seguro CMR con la aseguradora, revisamos la documentación del vehículo y nos aseguramos de que la empresa no esté en concurso de acreedores. Tienes un coordinador para cada envío y un equipo de tráfico que responde 24/7. La mercancía está asegurada.",
           ],
         },
       ],
       cta: {
-        title: "¿Quiere un solo interlocutor para su transporte?",
-        text: "Díganos qué hay que mover, desde dónde y cuándo. Normalmente respondemos en menos de una hora.",
-        label: "Solicitar presupuesto",
+        title: "¿Quieres contar con un único interlocutor para tu transporte?",
+        text: "Dinos qué mercancía necesitas transportar, desde dónde y cuándo. Normalmente respondemos en menos de una hora.",
+        label: "Solicita un presupuesto",
       },
     },
   },

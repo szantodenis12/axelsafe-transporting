@@ -77,13 +77,13 @@ export const guidesRo: GuidesContent = {
           heading: "Limitele răspunderii și varianta electronică",
           body: [
             "Conform convenției, despăgubirea pentru marfa pierdută sau deteriorată este plafonată la 8,33 drepturi speciale de tragere (DST) pentru fiecare kilogram de greutate brută lipsă sau deteriorată, cu excepția cazului în care în scrisoare s-a declarat o valoare mai mare, contra unei taxe suplimentare convenite. La mărfurile valoroase, acest plafon poate fi mult sub valoarea încărcăturii, așa că asigurarea mărfii merită discutată separat.",
-            "Un protocol adoptat în 2008 permite scrisoarea de transport electronică, e-CMR. Între țările care l-au ratificat, e-CMR are aceeași valoare juridică precum documentul pe hârtie.",
+            "Un protocol adoptat în 2008 permite scrisoarea de transport electronică, e-CMR. Între țările care l-au ratificat, e-CMR are aceeași valoare juridică cu cea a documentului pe suport de hârtie.",
           ],
         },
       ],
       cta: {
         title: "Ai marfă de trimis în Europa?",
-        text: "Organizăm transportul cu transportatori independenți a căror asigurare CMR o confirmăm la asigurator înainte de încărcare. Trimite-ne ruta și marfa.",
+        text: "Organizăm transportul cu transportatori independenți a căror asigurare CMR este în vigoare, iar înainte de încărcare verificăm valabilitatea poliței direct la asigurator. Trimite-ne ruta și marfa.",
         label: "Solicită o ofertă",
       },
     },
@@ -195,7 +195,7 @@ export const guidesRo: GuidesContent = {
           heading: "Cum lucrează AXEL SAFE TRANSPORTING",
           body: [
             "Suntem o casă de expediții. Nu avem camioane proprii: transportul îl efectuează cei peste 30 de transportatori independenți cu care lucrăm, în toată Europa și în Marea Britanie, cel mai des între România și Spania. Organizăm aproximativ 100 de curse pe lună.",
-            "Înainte ca un transportator să primească una dintre curse, îi verificăm licența comunitară, îi confirmăm asigurarea CMR la asigurator, verificăm documentele vehiculului și ne asigurăm că firma nu este în insolvență. Ai un coordonator pentru fiecare transport și un dispecerat care răspunde 24/7. Marfa este asigurată.",
+            "Înainte ca un transportator să primească una dintre curse, îi verificăm licența comunitară, verificăm direct la asigurator valabilitatea poliței de asigurare CMR a transportatorului, verificăm documentele vehiculului și ne asigurăm că firma nu este în insolvență. Ai un coordonator pentru fiecare transport și un dispecerat care răspunde 24/7. Marfa este asigurată.",
           ],
         },
       ],

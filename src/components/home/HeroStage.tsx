@@ -22,6 +22,7 @@ type Props = {
     /** Click-to-call (companyData.phone). */
     phone: { href: string; display: string; label: string };
     micro: readonly string[];
+    scroll: string;
   };
   intro: {
     eyebrow: string;
@@ -31,6 +32,7 @@ type Props = {
     cta: { href: string; label: string };
   };
   originLabel: string;
+  locale: string;
   networkPanel: ReactNode;
 };
 
@@ -85,7 +87,8 @@ const MOBILE = {
  * scene: the camera pushes into Europe, the principal road network lights up outward from
  * Reghin (pixel-registered to the photograph), traffic flows along the corridors.
  */
-export function HeroStage({ hero, intro, originLabel, networkPanel }: Props) {
+export function HeroStage({ hero, intro, originLabel, locale, networkPanel }: Props) {
+  const longTitle = hero.titleLines.some((l) => l.length >= 30);
   const stageRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -587,6 +590,7 @@ export function HeroStage({ hero, intro, originLabel, networkPanel }: Props) {
             frameRef={frameRef}
             videoRef={videoRef}
             originLabel={originLabel}
+            locale={locale}
             priority
             className="stage-frame"
           />
@@ -603,9 +607,9 @@ export function HeroStage({ hero, intro, originLabel, networkPanel }: Props) {
         {/* ── 01 Hero ── */}
         <div data-hero className="hero-block relative flex h-svh min-h-[600px] flex-col">
           <div className="wrap flex flex-1 flex-col justify-end pb-[clamp(40px,8vh,96px)] pt-[calc(var(--header-h)+40px)]">
-            <h1 className="t-display">
+            <h1 className={`t-display${longTitle ? " t-display-long" : ""}`}>
               {hero.titleLines.map((line, i) => (
-                <span key={line} className="mask-line sm:whitespace-nowrap">
+                <span key={line} className={`mask-line ${longTitle ? "lg:whitespace-nowrap" : "sm:whitespace-nowrap"}`}>
                   <span style={{ "--d": `${0.18 + i * 0.12}s` } as React.CSSProperties}>{line}</span>
                 </span>
               ))}
@@ -637,7 +641,7 @@ export function HeroStage({ hero, intro, originLabel, networkPanel }: Props) {
                 ))}
               </ul>
               <span className="t-label hidden items-center gap-3 md:flex" aria-hidden>
-                Scroll
+                {hero.scroll}
                 <span className="relative h-8 w-px overflow-hidden bg-line">
                   <span className="scroll-cue absolute inset-x-0 top-0 h-1/2 bg-accent" />
                 </span>
@@ -669,7 +673,7 @@ export function HeroStage({ hero, intro, originLabel, networkPanel }: Props) {
 
             {/* static network figure — only in the stacked (non-motion) layout */}
             <div className="static-figure relative col-span-12 aspect-[4/3] overflow-hidden rounded-[22px] border border-line md:col-span-6 lg:col-span-7">
-              <EarthFrame originLabel={originLabel} revealed style={{ width: "250%", left: "-125%", top: "-74%" }} />
+              <EarthFrame originLabel={originLabel} locale={locale} revealed style={{ width: "250%", left: "-125%", top: "-74%" }} />
             </div>
 
             <div data-panel className="network-panel col-span-12">

@@ -30,6 +30,12 @@ const NET_INNER: CSSProperties = {
   top: `${50 - (REGHIN.y * FRAME_ASPECT) / NET_SIDE}%`,
 };
 
+/** Localised map labels (EN names come straight from hero-overlay.json). */
+const CITY_NAMES: Record<string, Record<string, string>> = {
+  es: { Vienna: "Viena", Munich: "Múnich", Milan: "Milán", Warsaw: "Varsovia", Bucharest: "Bucarest", Hamburg: "Hamburgo", Paris: "París" },
+  ro: { Vienna: "Viena", Munich: "München", Milan: "Milano", Warsaw: "Varșovia", Bucharest: "București", Hamburg: "Hamburg", Budapest: "Budapesta" },
+};
+
 const LABEL_CITIES = new Set(["Reghin", "Budapest", "Vienna", "Munich", "Milan", "Paris", "Rotterdam", "Hamburg", "Warsaw", "Bucharest", "Barcelona"]);
 const LABEL_EROADS = new Set(["E60", "E70", "E81", "E75", "E65", "E40", "E30", "E80"]);
 
@@ -37,6 +43,7 @@ export function EarthFrame({
   frameRef,
   videoRef,
   originLabel,
+  locale = "en",
   style,
   className = "",
   priority = false,
@@ -46,6 +53,7 @@ export function EarthFrame({
   frameRef?: Ref<HTMLDivElement>;
   videoRef?: Ref<HTMLVideoElement>;
   originLabel: string;
+  locale?: string;
   style?: CSSProperties;
   className?: string;
   priority?: boolean;
@@ -126,7 +134,7 @@ export function EarthFrame({
                 <>
                   <span className="absolute -left-[2.5px] -top-[2.5px] h-[5px] w-[5px] rounded-full border border-accent bg-bg" />
                   <span className="absolute left-2 -top-[14px] whitespace-nowrap font-mono text-[0.5rem] tracking-[0.16em] text-ink-2 uppercase">
-                    {c.name}
+                    {CITY_NAMES[locale]?.[c.name] ?? c.name}
                   </span>
                 </>
               )}

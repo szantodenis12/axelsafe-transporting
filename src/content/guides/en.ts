@@ -85,12 +85,12 @@ export const guidesEn: GuidesContent = {
       cta: {
         title: "Goods to ship across Europe?",
         text: "We arrange the transport with independent carriers whose CMR insurance we confirm with the insurer before loading. Send us the route and the cargo.",
-        label: "Request a Quote",
+        label: "Request a quote",
       },
     },
 
     pricing: {
-      title: "How a road freight price is formed",
+      title: "How road freight rates are calculated",
       description:
         "The factors behind a road freight quote: distance, weight and loading metres, trailer type, the empty return leg, tolls, fuel, dates and season.",
       lead: "Two shipments of the same weight over the same distance can receive very different quotes. The price of a road transport depends on more than kilometres. These are the factors a forwarder or a carrier weighs before giving you a figure.",
@@ -155,7 +155,7 @@ export const guidesEn: GuidesContent = {
       cta: {
         title: "Need a price for a route?",
         text: "Send us the route, the cargo and the dates. Once we have the details, we usually reply in under an hour.",
-        label: "Request a Quote",
+        label: "Request a quote",
       },
     },
 
@@ -203,7 +203,7 @@ export const guidesEn: GuidesContent = {
       cta: {
         title: "Want one point of contact for your transport?",
         text: "Tell us what needs to move, from where and when. We usually reply in under an hour.",
-        label: "Request a Quote",
+        label: "Request a quote",
       },
     },
   },

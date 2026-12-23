@@ -98,7 +98,7 @@ export const es: Dictionary = {
     ],
     labels: {
       office: "Oficina",
-      dispatch: "Transporte y despacho",
+      dispatch: "Transporte y coordinación logística",
       registeredOffice: "Domicilio social",
       regNo: "N.º de registro",
       vat: "NIF-IVA",
@@ -114,7 +114,8 @@ export const es: Dictionary = {
       text: "Organizamos transporte de mercancías por carretera en Europa y el Reino Unido con una red de transportistas verificados. Desde encontrar el camión adecuado hasta la confirmación de la entrega, nos encargamos de organizar y coordinar cada porte.",
       primary: "Solicita un presupuesto",
       secondary: "Ver nuestros servicios",
-      micro: ["En el transporte desde 2018", "Unos 100 portes al mes", "Tráfico disponible 24/7"],
+      micro: ["En el sector del transporte desde 2018", "Unos 100 portes al mes", "Tráfico disponible 24/7"],
+      scroll: "Desplázate",
     },
     intro: {
       eyebrow: "02 / ORGANIZACIÓN Y COORDINACIÓN DEL TRANSPORTE",
@@ -515,7 +516,7 @@ export const es: Dictionary = {
       paragraphs: [
         "El transportista independiente hace el transporte con sus propios vehículos, su personal y su documentación.",
         "AXEL SAFE TRANSPORTING se encarga de elegir al transportista, confirmar las condiciones de colaboración y coordinar la comunicación hasta la entrega.",
-        "Además del seguro CMR del transportista, la mercancía está asegurada, en las condiciones aplicables al transporte.",
+        "Además del seguro de responsabilidad CMR del transportista, la mercancía cuenta con un seguro independiente, dentro de los límites y condiciones previstos en la póliza aplicable.",
       ],
       guideLink: "Guía: transitario, transportista o bolsa de cargas",
     },
@@ -644,6 +645,12 @@ export const es: Dictionary = {
       },
       units: { m: "m", t: "t", m3: "m³" },
       topView: "Vista superior · plataforma de 13,6 m",
+      tabsLabel: "Tipos de semirremolques",
+      altByType: {
+        curtainsider: "Semirremolque de lona con la cortina lateral abierta en un muelle de carga.",
+        refrigerated: "Semirremolque frigorífico con el equipo de frío en la parte delantera, estacionado de noche.",
+        mega: "Semirremolque mega de chasis bajo y mayor altura interior en una campa logística.",
+      },
     },
     enquiry: {
       label: "Ejemplo de solicitud",
@@ -767,11 +774,6 @@ export const es: Dictionary = {
         a: "Revisamos los datos y te contactamos para hablar de portes y condiciones. Si encajamos, te llamamos cuando tengamos carga en tus rutas.",
       },
     ],
-  },
-
-  legal: {
-    reviewNote:
-      "Esta página es un borrador preparado para revisión jurídica. No es el texto definitivo y debe revisarse antes de publicarse.",
   },
 
   common: {

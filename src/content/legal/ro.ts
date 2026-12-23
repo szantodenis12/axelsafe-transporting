@@ -1,6 +1,5 @@
 /**
- * PAGINI LEGALE (RO): DRAFTURI STRUCTURALE pentru revizuire juridică de specialitate.
- * Nu sunt texte juridice finale. Fiecare element neconfirmat este marcat „[de confirmat]” în textul vizibil.
+ * PAGINI LEGALE (RO): versiune aprobată de AXEL SAFE TRANSPORTING, revizia 23.12.2026.
  * Identificatorii verificați vin din companyData; nimic de aici nu afirmă fapte care nu sunt în acel fișier.
  * Section `id`s are identical to en.ts.
  */
@@ -11,8 +10,7 @@ import type { LegalDoc } from "./en";
 const office = factL("registeredOffice", "ro");
 const legalName = fact("legalName");
 const addressLine = `${office.street}, ${office.postalCode} ${office.city}, ${office.county}, ${office.country}`;
-const TBC = "[de confirmat]";
-const UPDATED = "13.11.2026";
+const UPDATED = "23.12.2026";
 
 const controllerTable = [
   ["Operator de date", legalName],
@@ -273,8 +271,8 @@ export const termsOfUse: LegalDoc = {
   key: "terms",
   eyebrow: "LEGAL / TERMENI",
   title: "Termeni de utilizare",
-  description: `Condițiile în care acest site este pus la dispoziție de ${legalName}.`,
-  status: `Versiune: draft pentru revizuire juridică · Ultima actualizare: ${TBC}`,
+  description: `Condițiile în care acest site este pus la dispoziție de ${legalName}`,
+  status: `Ultima actualizare: ${UPDATED}`,
   sections: [
     {
       id: "operator",
@@ -298,7 +296,7 @@ export const termsOfUse: LegalDoc = {
         },
         {
           type: "p",
-          text: "AXEL SAFE TRANSPORTING organizează transportul prin transportatori independenți. Nu operează o flotă proprie și nu efectuează ea însăși transportul mărfurilor. Drepturile și obligațiile aferente unui anumit transport sunt stabilite în documentele agreate pentru acel transport.",
+          text: "AXEL SAFE TRANSPORTING organizează transportul prin transportatori independenți. Nu operează o flotă proprie și nu efectuează ea însăși transportul mărfurilor. Drepturile și obligațiile aferente unui anumit transport sunt prevăzute în documentele stabilite de comun acord pentru transportul respectiv.",
         },
       ],
     },
@@ -309,7 +307,7 @@ export const termsOfUse: LegalDoc = {
         {
           type: "list",
           items: [
-            "Folosiți formularele numai pentru solicitări comerciale reale.",
+            "Utilizați formularele numai pentru solicitări comerciale reale.",
             "Nu transmiteți informații false, înșelătoare sau ilegale și nici informații despre terți fără a avea dreptul să o faceți.",
             "Nu încercați să afectați funcționarea sau securitatea site-ului și nu îl accesați prin mijloace automate, în afara indexării obișnuite de către motoarele de căutare.",
           ],
@@ -322,7 +320,7 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: `Textele, elementele grafice, logourile și fotografiile de pe acest site aparțin ${legalName} sau sunt folosite sub licență ${TBC}. Puteți vizualiza și tipări paginile pentru uzul propriu al companiei dumneavoastră. Orice altă reproducere necesită acordul nostru scris prealabil.`,
+          text: `Textele, elementele grafice, logourile și fotografiile de pe acest site aparțin ${legalName} sau sunt folosite sub licență. Puteți consulta și tipări paginile pentru uzul intern al companiei pe care o reprezentați. Orice altă reproducere necesită acordul nostru scris prealabil.`,
         },
       ],
     },
@@ -349,7 +347,7 @@ export const termsOfUse: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: `Acești termeni sunt guvernați de legea română. Litigiile legate de utilizarea acestui site sunt de competența instanțelor din România ${TBC}, fără a aduce atingere normelor imperative care dau consumatorilor sau altor părți dreptul la o altă instanță.`,
+          text: `Acești termeni sunt guvernați de legea română. Litigiile legate de utilizarea acestui site sunt de competența instanțelor competente din România, fără a aduce atingere normelor imperative care dau consumatorilor sau altor părți dreptul la o altă instanță.`,
         },
       ],
     },

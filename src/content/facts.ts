@@ -46,7 +46,7 @@ const overrides: Record<Exclude<Lang, "en">, Partial<{ [K in keyof Overridable]:
       "Situația juridică a companiei, inclusiv verificarea insolvenței.",
     ],
     carrierConditions: [
-      { title: "Condiții agreate pentru fiecare transport", text: "Tariful, intervalul de încărcare și documentele se confirmă în scris înainte de fiecare transport." },
+      { title: "Condiții convenite pentru fiecare transport", text: "Tariful, intervalul de încărcare și documentele se confirmă în scris înainte de fiecare transport." },
       { title: "Termen de plată", text: "Termenul de plată se agreează în scris înainte de fiecare transport." },
       { title: "O persoană de contact clară", text: "Un coordonator pentru fiecare transport, de la încărcare până la confirmarea livrării." },
     ],

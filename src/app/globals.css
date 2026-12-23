@@ -96,6 +96,10 @@ video {
   letter-spacing: -0.042em;
   text-wrap: balance;
 }
+/* Long hero lines (e.g. ES "Transporte por carretera en Europa,"): smaller type so the unbroken line fits the viewport. */
+@utility t-display-long {
+  font-size: clamp(2.25rem, 4.8vw, 5rem);
+}
 @utility t-h1 {
   font-weight: 300;
   font-size: clamp(2.5rem, 5.8vw, 5.75rem);
