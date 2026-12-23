@@ -3,13 +3,27 @@
  * facturi clienți scadente/depășite, facturi transportatori de plătit, flotă (ITP, RCA …), angajați, parteneri (contracte, asigurare CMR, licență).
  * SERVER ONLY (takes a store).
  */
-import { addDays, type CarrierData, type CarrierInvoiceData, type ClientData, type DriverData, type InvoiceData, type VehicleData } from "./kinds";
-import type { TmsStore } from "./types";
+import { distToPolylineKm, distToSegmentKm, haversineKm, type LatLon } from "./geo";
+import { addDays, type CarrierData, type CarrierInvoiceData, type ClientData, type DriverData, type InvoiceData, type OrderData, type RouteData, type VehicleData } from "./kinds";
+import { gpsStops, stopTime } from "./order-map";
+import { nextUnload, plannedUnloadMs, tripEstimate } from "./trip";
+import type { TmsRecord, TmsStore } from "./types";
 
-export type AlertTab = "invoices" | "carrierInvoices" | "fleet" | "drivers" | "carriers" | "clients";
+/* Trip alert thresholds */
+const LATE_RISK_MIN = 60; // ETA after the plan by more than this → risk
+const POSITION_FRESH_H = 6; // a position older than this is stale
+const STOP_RADIUS_KM = 1; // "same place"
+const STOP_MIN_H = 3; // long stop
+const NEAR_STOP_KM = 5; // a stop this close to a load/unload point is normal
+const ROUTE_DEVIATION_KM = 30; // from the saved route geometry
+const LINE_DEVIATION_KM = 60; // from the straight line between the stops (no saved route)
+const HOUR = 3_600_000;
+
+export type AlertTab = "invoices" | "carrierInvoices" | "trips" | "fleet" | "drivers" | "carriers" | "clients";
 export const ALERT_TABS: Record<AlertTab, string> = {
   invoices: "Facturi clienți",
   carrierInvoices: "Facturi transportatori",
+  trips: "Curse",
   fleet: "Flotă",
   drivers: "Angajați",
   carriers: "Transportatori",
@@ -20,6 +34,8 @@ export type Alert = {
   tab: AlertTab;
   level: "overdue" | "soon";
   title: string;
+  /** Short label shown instead of the generic Depășit / În curând. */
+  badge?: string;
   detail?: string;
   /** Data relevantă (scadență / expirare). */
   date: string;
@@ -111,7 +127,93 @@ export async function computeAlerts(store: TmsStore, opts: { invoiceSoonDays?: n
     partnerDates("clients", c.data.name, `/admin/clienti/${c.id}`, [["Contract", c.data.contractExpiry]]);
   }
 
+  out.push(...(await tripAlerts(store, today)));
   return out.sort((a, b) => a.days - b.days);
+}
+
+const bucharest = (ms: number) => new Date(ms).toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }); // 2026-12-04 08:00:00
+const fmtDt = (ms: number) => { const t = bucharest(ms); return `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)} ${t.slice(11, 16)}`; };
+const fmtDur = (ms: number) => { const m = Math.round(ms / 60_000); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`; };
+
+type OrderRec = TmsRecord<OrderData>;
+
+/** Trip alerts for active orders, computed on the fly. Routes are only loaded for orders that have a routeId. */
+async function tripAlerts(store: TmsStore, today: string): Promise<Alert[]> {
+  const now = Date.now();
+  const { rows } = await store.list<OrderData>("order", { status: ["pending", "in_progress", "loaded"], limit: 2000 });
+  const orders: OrderRec[] = rows.filter((o) => {
+    if (o.data.stops.length === 0) return false;
+    if (o.status !== "pending") return true;
+    const load = o.data.stops.find((s) => s.kind === "load");
+    const t = load ? stopTime(load) : null;
+    return t != null && t < now; // pending but the loading time has passed
+  });
+  const routeIds = [...new Set(orders.map((o) => o.data.routeId).filter((x): x is string => !!x))];
+  const routes = new Map((routeIds.length ? await store.getMany<RouteData>(routeIds) : []).filter((r) => r.kind === "route").map((r) => [r.id, r.data]));
+
+  const out: Alert[] = [];
+  for (const o of orders) {
+    const d = o.data;
+    const num = o.number ?? "Comandă";
+    const href = `/admin/comenzi/${o.id}`;
+    const first = d.stops.find((s) => s.kind === "load");
+    const last = [...d.stops].reverse().find((s) => s.kind === "unload");
+    const detail = [`${first?.city ?? "?"} → ${last?.city ?? "?"}`, d.vehicle.plate].filter(Boolean).join(" · ");
+    const planned = plannedUnloadMs(d);
+    const date = planned != null ? bucharest(planned).slice(0, 10) : today;
+    const days = diffDays(today, date);
+    const push = (level: Alert["level"], badge: string, title: string) => out.push({ tab: "trips", level, badge, title, detail, date, days, href });
+
+    if (planned != null && now > planned) {
+      push("overdue", "Întârziat", `Sosire întârziată: ${num} — descărcare planificată ${fmtDt(planned)}`);
+    }
+    const lp = d.lastPosition;
+    const lpAt = lp ? Date.parse(lp.at) : NaN;
+    const hasPos = !!lp && Number.isFinite(lp.lat) && Number.isFinite(lp.lon) && Number.isFinite(lpAt);
+    const fresh = hasPos && now - lpAt < POSITION_FRESH_H * HOUR;
+    const moving = o.status === "in_progress" || o.status === "loaded";
+
+    if (planned != null && now <= planned && fresh) {
+      const est = tripEstimate(d, now);
+      if (est && est.etaMs - planned > LATE_RISK_MIN * 60_000) push("soon", "Risc", `${num} · Risc de întârziere: ETA ${fmtDt(est.etaMs)}, planificat ${fmtDt(planned)}`);
+    }
+
+    if (moving && hasPos && !fresh) push("soon", "Fără semnal", `${num} · Fără poziție de ${Math.floor((now - lpAt) / HOUR)} ore`);
+
+    if (moving && lp && fresh) {
+      const here: LatLon = [lp.lat, lp.lon];
+      // Long stop: trailing pings within 1 km of the last one, spanning ≥ 3 h, not at a load/unload point.
+      const pts = d.positions ?? [];
+      let since = lpAt;
+      for (let i = pts.length - 1; i >= 0; i--) {
+        if (haversineKm(here, [pts[i].lat, pts[i].lon]) > STOP_RADIUS_KM) break;
+        since = Math.min(since, Date.parse(pts[i].at));
+      }
+      const atStop = gpsStops(d.stops).some((g) => haversineKm(here, g.pos) <= NEAR_STOP_KM);
+      if (!atStop && lpAt - since >= STOP_MIN_H * HOUR) push("soon", "Oprit", `${num} · Oprire lungă: ${fmtDur(lpAt - since)} la același loc`);
+
+      // Deviation: only once the truck is really under way (loaded, or the loading time has passed).
+      const loadT = first ? stopTime(first) : null;
+      if (o.status === "loaded" || (loadT != null && loadT < now)) {
+        const geometry = d.routeId ? routes.get(d.routeId)?.geometry : undefined;
+        let off: number | null = null;
+        let limit = ROUTE_DEVIATION_KM;
+        let what = "traseul planificat";
+        if (geometry && geometry.length >= 2) off = distToPolylineKm(here, geometry);
+        else {
+          const from = gpsStops(d.stops).find((g) => g.stop.kind === "load");
+          const to = nextUnload(d);
+          if (from && to) {
+            off = distToSegmentKm(here, from.pos, to.pos);
+            limit = LINE_DEVIATION_KM;
+            what = "linia dintre opriri";
+          }
+        }
+        if (off != null && off > limit) push("overdue", "Abatere", `${num} · Abatere de la rută: ~${Math.round(off)} km față de ${what}`);
+      }
+    }
+  }
+  return out;
 }
 
 export { addDays };

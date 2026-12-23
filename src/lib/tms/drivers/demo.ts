@@ -32,14 +32,36 @@ function shiftDates<T>(value: T, days: number): T {
 
 let cache: { day: string; rows: Row[]; events: TmsEvent[]; counters: Counter[] } | null = null;
 
+/**
+ * The demo truck positions were recorded as if "now" were 12:00Z on the snapshot day. Shift them by the time
+ * elapsed since today's 12:00Z, so the last ping is always a few minutes old and the trip alerts
+ * (late / long stop / deviation) look the same whatever the time of day.
+ */
+function livePositions(rows: Row[], day: string): Row[] {
+  const delta = Date.now() - Date.parse(`${day}T12:00:00Z`);
+  const shift = (iso: string) => new Date(Date.parse(iso) + delta).toISOString();
+  return rows.map((r) => {
+    const d = r.data as { lastPosition?: { at: string }; positions?: { at: string }[] };
+    if (r.kind !== "order" || !d.lastPosition) return r;
+    return {
+      ...r,
+      data: {
+        ...r.data,
+        lastPosition: { ...d.lastPosition, at: shift(d.lastPosition.at) },
+        positions: d.positions?.map((p) => ({ ...p, at: shift(p.at) })),
+      },
+    };
+  });
+}
+
 function data() {
   const day = todayIso();
-  if (cache?.day === day) return cache;
+  if (cache?.day === day) return { ...cache, rows: livePositions(cache.rows, day) };
   const snap = snapshot as unknown as Snapshot;
   const days = Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${snap.seededOn}T12:00:00Z`)) / DAY);
   const rows = shiftDates(snap.records, days).map((r) => ({ ...r, _search: searchText(r) }));
   cache = { day, rows, events: shiftDates(snap.events, days), counters: snap.counters };
-  return cache;
+  return { ...cache, rows: livePositions(rows, day) };
 }
 
 const clone = <T>(r: Row): TmsRecord<T> => {

@@ -27,7 +27,7 @@ export type MapMarker = {
   /** Highlight (real position). */
   live?: boolean;
 };
-export type MapLine = { id: string; points: [number, number][]; tone: Tone; dashed?: boolean };
+export type MapLine = { id: string; points: [number, number][]; tone: Tone; dashed?: boolean; weight?: number };
 
 export type TmsMapProps = {
   markers?: MapMarker[];
@@ -144,7 +144,7 @@ export function TmsMap({ markers = [], polylines = [], fitBounds = true, fitKey 
     const bounds: [number, number][] = [];
     for (const l of polylines) {
       if (l.points.length < 2) continue;
-      L.polyline(l.points, { weight: 4, opacity: 0.85, dashArray: l.dashed ? "8 8" : undefined, interactive: false, className: `tms-line tms-line-${l.tone}` }).addTo(group);
+      L.polyline(l.points, { weight: l.weight ?? 4, opacity: 0.85, dashArray: l.dashed ? "8 8" : undefined, interactive: false, className: `tms-line tms-line-${l.tone}` }).addTo(group);
       bounds.push(...l.points);
     }
     for (const m of markers) {

@@ -11,6 +11,9 @@ export function normalise(v: string): string {
     .trim();
 }
 
+/** Driver GPS pings: high-frequency telemetry, kept out of the search text and the change history. */
+const TELEMETRY_KEYS = new Set(["lastPosition", "positions"]);
+
 /** Every string/number leaf of data (depth ≤ 4), plus number + title, normalised. Max 4000 chars. */
 export function searchText(rec: { number?: string | null; title?: string | null; data: unknown }): string {
   const parts: string[] = [];
@@ -23,7 +26,7 @@ export function searchText(rec: { number?: string | null; title?: string | null;
       if (v.length > 0 && v.length < 300 && !/^[0-9a-f-]{36}$/.test(v) && !v.startsWith("http")) parts.push(v);
     } else if (typeof v === "number") parts.push(String(v));
     else if (Array.isArray(v)) v.forEach((x) => walk(x, depth + 1));
-    else if (typeof v === "object") Object.values(v as Record<string, unknown>).forEach((x) => walk(x, depth + 1));
+    else if (typeof v === "object") Object.entries(v as Record<string, unknown>).forEach(([k, x]) => { if (depth > 0 || !TELEMETRY_KEYS.has(k)) walk(x, depth + 1); });
   };
   walk(rec.data, 0);
   return normalise(parts.join(" ")).slice(0, 4000);
@@ -34,6 +37,7 @@ export function shallowDiff(before: Record<string, unknown>, after: Record<strin
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const a = before[key];
     const b = after[key];
+    if (TELEMETRY_KEYS.has(key)) continue;
     if (JSON.stringify(a) !== JSON.stringify(b)) changes[key] = { from: a ?? null, to: b ?? null };
   }
   return changes;

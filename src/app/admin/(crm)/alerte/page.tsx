@@ -30,7 +30,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: SP })
     <>
       <PageHeader
         title="Centru de alerte"
-        subtitle="Facturi scadente și documente care expiră, într-un singur loc."
+        subtitle="Facturi scadente, documente care expiră și curse cu probleme, într-un singur loc."
         crumbs={[{ href: "/admin", label: "Panou control" }, { label: "Alerte" }]}
         actions={
           <a href={`/admin/alerte/export${tab === "all" ? "" : `?tab=${tab}`}`} className="a-btn" download>
@@ -60,7 +60,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: SP })
               <li key={`${a.href}-${a.title}-${i}`}>
                 <Link href={a.href} className="flex flex-col gap-2 px-5 py-3.5 hover:bg-[var(--a-hover)] sm:flex-row sm:items-center sm:gap-4">
                   <span className="sm:w-28 sm:shrink-0">
-                    <Badge tone={a.level === "overdue" ? "red" : "amber"}>{a.level === "overdue" ? "Depășit" : "În curând"}</Badge>
+                    <Badge tone={a.level === "overdue" ? "red" : "amber"}>{a.badge ?? (a.level === "overdue" ? "Depășit" : "În curând")}</Badge>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.9375rem] font-medium text-ink">{a.title}</span>

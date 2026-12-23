@@ -7,7 +7,7 @@ import { clientIpFrom, hashIp, rateLimit } from "@/lib/leads/request-meta";
 import { ORDER_DOC_TYPES, type OrderData, type OrderDocType, type OrderFile } from "@/lib/tms/kinds";
 import { getTmsStore } from "@/lib/tms/store";
 import { verifyUploadToken } from "@/lib/tms/upload-link";
-import { CARRIER_DOC_TYPES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, type UploadState } from "./shared";
+import { CARRIER_DOC_TYPES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, POSITION_MIN_GAP_MS, type PositionState, type UploadState } from "./shared";
 
 const UPLOADER = "Transportator (link QR)";
 const ALLOWED_EXT = /\.(pdf|jpe?g|png|webp|heic)$/i;
@@ -86,5 +86,50 @@ export async function uploadCarrierDocs(orderId: string, token: string, _prev: U
   } catch (e) {
     if (e instanceof Error && e.message.includes("Mod demo")) return { status: "demo" };
     return err("Încărcarea nu a reușit. Încearcă din nou. / Upload failed, please try again.");
+  }
+}
+
+const MAX_POSITIONS = 300;
+const dayOf = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" });
+const posErr = (message: string): PositionState => ({ status: "error", message });
+
+/** Truck position from the driver's phone. Public (HMAC token), so everything is validated again here. */
+export async function sendTruckPosition(orderId: string, token: string, input: { lat: number; lon: number; accuracy?: number }): Promise<PositionState> {
+  try {
+    if (!verifyUploadToken(orderId, token)) return posErr("Link invalid sau expirat. / Invalid or expired link.");
+    const lat = Number(input?.lat);
+    const lon = Number(input?.lon);
+    const acc = input?.accuracy == null ? undefined : Number(input.accuracy);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || (lat === 0 && lon === 0)) return posErr("Poziție invalidă. / Invalid position.");
+    if (acc !== undefined && (!Number.isFinite(acc) || acc < 0 || acc > 1_000_000)) return posErr("Poziție invalidă. / Invalid position.");
+
+    const ip = await hashIp(clientIpFrom(await headers()));
+    const rl = rateLimit(`truck-pos:${orderId}:${ip}`, { limit: 1, windowMs: POSITION_MIN_GAP_MS });
+    if (!rl.allowed) return posErr(`Ai trimis deja poziția. Încearcă peste ${rl.retryAfterSeconds} s. / Already sent, try again in ${rl.retryAfterSeconds} s.`);
+
+    if (isAdminDemo()) return { status: "demo" };
+
+    const store = await getTmsStore();
+    if (!store) return posErr("Serviciul nu este disponibil momentan. / Service temporarily unavailable.");
+    const order = await store.get<OrderData>(orderId);
+    if (!order || order.kind !== "order" || order.archived) return posErr("Link invalid sau expirat. / Invalid or expired link.");
+
+    const at = new Date().toISOString();
+    const point = { lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, at, ...(acc !== undefined ? { accuracy: Math.round(acc) } : {}) };
+    const positions = [...(order.data.positions ?? []), point].slice(-MAX_POSITIONS);
+    const prev = order.data.lastPosition?.at;
+    // The history only gets an entry for the first position of the day; telemetry keys are ignored by the change diff.
+    const firstOfDay = !prev || dayOf(prev) !== dayOf(at);
+    await store.update<OrderData>(
+      orderId,
+      { data: { lastPosition: { ...point, source: "driver" }, positions } },
+      { id: null, name: UPLOADER },
+      firstOfDay ? { action: "note", message: "Prima poziție a zilei primită de la șofer (link QR)" } : undefined,
+    );
+    revalidatePath(`/admin/comenzi/${orderId}`);
+    return { status: "ok", at };
+  } catch (e) {
+    if (e instanceof Error && e.message.includes("Mod demo")) return { status: "demo" };
+    return posErr("Trimiterea nu a reușit. Încearcă din nou. / Could not send, please try again.");
   }
 }

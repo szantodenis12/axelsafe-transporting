@@ -60,3 +60,22 @@ export function googleDirectionsUrl(points: Pick<RoutePoint, "lat" | "lon">[]): 
 }
 
 export const MAX_GOOGLE_WAYPOINTS = 9;
+
+/** Distance in km from point `p` to the segment a–b (equirectangular approximation, fine below ~1000 km). */
+export function distToSegmentKm(p: LatLon, a: LatLon, b: LatLon): number {
+  const k = Math.cos(rad(p[0]));
+  const x = (q: LatLon) => rad(q[1] - p[1]) * k * R;
+  const y = (q: LatLon) => rad(q[0] - p[0]) * R;
+  const ax = x(a), ay = y(a), bx = x(b), by = y(b);
+  const dx = bx - ax, dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, (-ax * dx - ay * dy) / len2));
+  return Math.hypot(ax + t * dx, ay + t * dy);
+}
+
+/** Distance in km from `p` to the closest point of a polyline (Infinity for fewer than 2 points). */
+export function distToPolylineKm(p: LatLon, path: LatLon[]): number {
+  let best = Infinity;
+  for (let i = 1; i < path.length; i++) best = Math.min(best, distToSegmentKm(p, path[i - 1], path[i]));
+  return best;
+}

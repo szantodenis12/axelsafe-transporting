@@ -245,7 +245,9 @@ export type OrderData = {
   /** Ruta salvată (Rute) folosită pentru km și hartă. */
   routeId?: string;
   /** Poziție reală raportată (faza 2: din telefonul șoferului). */
-  lastPosition?: { lat: number; lon: number; at: string };
+  lastPosition?: { lat: number; lon: number; at: string; accuracy?: number; source?: "driver" };
+  /** Traseul real raportat de telefonul șoferului (ultimele 300 de puncte). */
+  positions?: { lat: number; lon: number; at: string; accuracy?: number }[];
   cargo: Cargo[];
   stops: Stop[];
   extraCosts?: ExtraCost[];

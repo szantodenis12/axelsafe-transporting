@@ -8,6 +8,8 @@ import { whatsappDigits } from "@/lib/leads/schema";
 import { TmsMap, type MapLine, type MapMarker } from "@/components/admin/map/TmsMap";
 import { gpsStops, nowMs, orderPath, orderPosition, stopLabel, stopWhen } from "@/lib/tms/order-map";
 import { ORDER_STATUS, type RouteData, TRANSPORT_TYPES, type CarrierData, type CarrierInvoiceData, type ClientData, type CustomsData, type InvoiceData, type OrderData, type QuoteData } from "@/lib/tms/kinds";
+import { fmtAgo } from "@/lib/tms/format";
+import { tripEstimate } from "@/lib/tms/trip";
 import { tms } from "@/lib/tms/store";
 import { archiveOrder, createTransshipment, setOrderStatus } from "../actions";
 import { missingDocs } from "../_components/status";
@@ -44,9 +46,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const gstops = gpsStops(d.stops);
   const mapMarkers: MapMarker[] = gstops.map(({ stop, index, pos }) => ({ id: `s${index}`, lat: pos[0], lon: pos[1], kind: stop.kind, label: `${stop.kind === "load" ? "Încărcare" : "Descărcare"}: ${stopLabel(stop)}`, details: [stopWhen(stop), stop.address].filter(Boolean) }));
   const pos = ["pending", "in_progress", "loaded", "unloaded", "docs_pending"].includes(o.status ?? "") ? orderPosition(d, o.status, nowMs(), geometry) : null;
-  if (pos) mapMarkers.push({ id: "truck", lat: pos.lat, lon: pos.lon, kind: "truck", label: d.vehicle.plate ? `Camion ${d.vehicle.plate}` : "Camion", details: [pos.real ? "Poziție reală" : "Poziție estimată"], live: pos.real });
+  if (pos) mapMarkers.push({ id: "truck", lat: pos.lat, lon: pos.lon, kind: "truck", label: d.vehicle.plate ? `Camion ${d.vehicle.plate}` : "Camion", details: [pos.real ? `Poziție reală · actualizată ${fmtAgo(pos.at)}` : "Poziție estimată"], live: pos.real });
   const path = orderPath(d, geometry);
   const mapLines: MapLine[] = path.length >= 2 ? [{ id: "route", points: path, tone: geometry ? "blue" : "grey", dashed: !geometry }] : [];
+  const trail = (d.positions ?? []).map((p): [number, number] => [p.lat, p.lon]);
+  if (trail.length >= 2) mapLines.push({ id: "trail", points: trail, tone: "amber", weight: 2 });
+  const estimate = pos?.real && ["in_progress", "loaded"].includes(o.status ?? "") ? tripEstimate(d, nowMs()) : null;
+  const etaText = estimate ? new Date(estimate.etaMs).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
 
   const missing = missingDocs(d);
   const base = `/admin/comenzi/${id}`;
@@ -128,6 +134,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
       {mapMarkers.length ? (
         <Panel title="Traseu pe hartă" subtitle={geometry ? `Rută salvată: ${routeRec?.data.name}` : "Linie dreaptă între opriri (alege o rută în comandă pentru traseul real)."} className="mb-6">
+          {pos?.real ? (
+            <p className="mb-3 text-[0.8125rem] text-ink-2">
+              Poziție reală, actualizată {fmtAgo(pos.at)}.
+              {estimate ? ` Distanță rămasă estimată: ~${Math.round(estimate.remainingKm)} km · ETA ${etaText}.` : ""}
+            </p>
+          ) : null}
           <TmsMap markers={mapMarkers} polylines={mapLines} height={320} fitKey={id} ariaLabel="Traseul comenzii" />
         </Panel>
       ) : null}

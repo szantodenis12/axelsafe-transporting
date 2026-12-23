@@ -5,6 +5,7 @@ import { fmtDate } from "@/lib/tms/format";
 import { type OrderData } from "@/lib/tms/kinds";
 import { getTmsStore } from "@/lib/tms/store";
 import { verifyUploadToken } from "@/lib/tms/upload-link";
+import { PositionPanel } from "./PositionPanel";
 import { UploadForm } from "./UploadForm";
 import { CARRIER_DOC_TYPES } from "./shared";
 
@@ -97,6 +98,8 @@ async function Content({ params }: { params: Promise<{ orderId: string; token: s
           })}
         </ul>
       </section>
+
+      <PositionPanel orderId={orderId} token={token} lastAt={d.lastPosition?.source === "driver" ? d.lastPosition.at : undefined} />
 
       <section aria-labelledby="up" className="mt-4 rounded-2xl border border-[#dde3ee] bg-white p-5 shadow-sm">
         <h2 id="up" className="mb-4 text-base font-semibold">

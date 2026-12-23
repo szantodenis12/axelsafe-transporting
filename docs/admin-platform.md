@@ -67,3 +67,9 @@ Tones: blue | green | amber | red | violet | teal | grey. Check both themes ment
 3. Nothing set — public OSRM demo (car profile, `approximate: true`) → provider `osrm-demo`. Not for production load.
 `HERE_API_KEY` is reserved, not implemented. Keys never reach the client: routes are computed in server actions (`rute/actions.ts`).
 Orders: `routeId`, `route.km`; dashboard map + "Azi pe camion" in `(crm)/_dashboard/`; `OrderData.lastPosition` is filled in phase 2 (driver phone).
+
+## Poziția camionului și alerte de cursă (faza 2)
+
+- Șoferul trimite poziția de pe `/documente/<orderId>/<token>` (buton + trimitere automată la 10 min). Acțiunea `sendTruckPosition` (rate limit 1/2 min/comandă/IP) scrie `data.lastPosition` și `data.positions` (ultimele 300). Cheile `lastPosition`/`positions` sunt excluse din istoric și din căutare (`search.ts`); în istoric apare doar prima poziție a zilei.
+- `next.config.ts`: `Permissions-Policy` global are `geolocation=()`; regula `/documente/:path*` vine după și îl suprascrie cu `geolocation=(self)` (Next: ultima regulă câștigă per cheie).
+- Alerte „Curse” (`alerts.ts`, constante în capul fișierului): sosire întârziată / risc de întârziere, oprire lungă, fără poziție, abatere de la rută. Helperii ETA sunt în `trip.ts`.
