@@ -209,6 +209,7 @@ html.admin-root[data-theme="light"] .pill-ghost:hover {
 }
 .a-panel-head {
   display: flex;
+  flex-wrap: wrap; /* title + actions share a row when they fit, actions drop below on narrow screens */
   align-items: center;
   justify-content: space-between;
   gap: 10px;

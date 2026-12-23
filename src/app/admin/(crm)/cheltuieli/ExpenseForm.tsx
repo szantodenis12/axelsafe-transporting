@@ -5,6 +5,7 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/cli
 import { CURRENCIES, type ExpenseData } from "@/lib/tms/kinds";
 import { today } from "@/lib/tms/kinds";
 import { saveExpense } from "./actions";
+import { CategoryFuelFields } from "./CategoryFuelFields";
 
 type Opt = { id: string; name: string };
 
@@ -15,12 +16,7 @@ export function ExpenseForm({ id, data, vendors, vehicles, drivers, categories }
     <ActionForm action={saveExpense} className="space-y-6">
       {id ? <input type="hidden" name="id" value={id} /> : null}
       <FormSection title="Cheltuială">
-        <Field label="Categorie" name="category" required className="col-span-12 sm:col-span-6 md:col-span-4">
-          <select id="category" name="category" defaultValue={d.category ?? ""} className="a-select">
-            <SelectOptions options={cats} placeholder="— alege —" />
-          </select>
-          <FieldError name="category" />
-        </Field>
+        <CategoryFuelFields categories={cats} defaultCategory={d.category} defaultLiters={d.liters} defaultKm={d.odometerKm} placeholder="— alege —" categoryClass="col-span-12 sm:col-span-6 md:col-span-4" />
         <Field label="Tip cheltuială" name="expenseType" className="col-span-12 sm:col-span-6 md:col-span-4" hint="Directă = legată de un vehicul / o cursă.">
           <select id="expenseType" name="expenseType" defaultValue={d.expenseType ?? "indirect"} className="a-select">
             <SelectOptions options={{ direct: "Directă", indirect: "Indirectă" }} />

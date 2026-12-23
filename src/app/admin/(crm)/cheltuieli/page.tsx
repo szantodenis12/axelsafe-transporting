@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Check, Plus, Wallet } from "lucide-react";
 import { DataTable, EmptyState, FilterBar, FilterSelect, PageHeader, Pagination, Panel, StatRow, StatusBadge, qs, type Column } from "@/components/admin/kit";
@@ -8,6 +9,7 @@ import type { ExpenseData } from "@/lib/tms/kinds";
 import type { TmsRecord } from "@/lib/tms/types";
 import { tms } from "@/lib/tms/store";
 import { toggleExpensePaid } from "./actions";
+import { CostPerKmPanel, defaultCostPeriod } from "./CostPerKmPanel";
 import { expenseOptions } from "./options";
 
 export const metadata: Metadata = { title: "Cheltuieli" };
@@ -26,6 +28,8 @@ export default async function ExpensesPage({ searchParams }: { searchParams: SP 
   const from = one(sp.from);
   const to = one(sp.to);
   const page = Math.max(1, Number(one(sp.page)) || 1);
+  const period = defaultCostPeriod(one(sp.kmFrom), one(sp.kmTo));
+  const keep = Object.fromEntries((["q", "category", "vehicle", "paid", "from", "to"] as const).flatMap((k) => (one(sp[k]) ? [[k, one(sp[k])]] : [])));
   const { store } = await tms();
   const [all, opts] = await Promise.all([store.all<ExpenseData>("expense"), expenseOptions(store)]);
   const needle = fold(q);
@@ -122,6 +126,11 @@ export default async function ExpensesPage({ searchParams }: { searchParams: SP 
             <p className="text-[0.875rem] text-ink-3">—</p>
           )}
         </Panel>
+      </div>
+      <div className="mb-6">
+        <Suspense fallback={<Panel title="Cost pe km pe camion"><p className="text-[0.875rem] text-ink-3">Se calculează…</p></Panel>}>
+          <CostPerKmPanel store={store} from={period.from} to={period.to} filters={{ action: "/admin/cheltuieli", fromName: "kmFrom", toName: "kmTo", hidden: keep }} />
+        </Suspense>
       </div>
       <Panel flush>
         <FilterBar action="/admin/cheltuieli" q={q} placeholder="Caută după furnizor, descriere…">

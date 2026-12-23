@@ -1,4 +1,5 @@
-﻿import { PAYMENT_METHODS, round2, type ExpenseData, type PaymentMethod, type VehicleData, type VendorInvoiceData, type Currency } from "@/lib/tms/kinds";
+﻿import { PAYMENT_METHODS, round2, type ExpenseData, type OrderData, type PaymentMethod, type VehicleData, type VendorInvoiceData, type Currency } from "@/lib/tms/kinds";
+import { converterFromRates, vehicleCosts } from "@/lib/tms/costs";
 import { fmtByCurrency, fmtInt, fmtMoney } from "@/lib/tms/format";
 import { INVOICE_STATUS, CARRIER_INVOICE_STATUS } from "@/lib/tms/kinds";
 import {
@@ -227,7 +228,7 @@ export async function cashFlow({ store, p, today }: Ctx): Promise<ReportOut> {
     return {
       tabs,
       kpis: [...curKpis("Încasări", tin, "green"), ...curKpis("Plăți", tout, "amber"), ...curKpis("Net", net, "blue")],
-      notes: ["Încasările și plățile efective din perioadă, pe lună și monedă. Sumele pe monede diferite nu se adună."],
+      notes: ["Încasările și plățile efective din perioadă, pe lună și monedă. Sumele pe monede diferite nu se adună. Cost / km = toate costurile vehiculului în EUR (curs BNR curent) împărțite la km de rută ai comenzilor descărcate sau finalizate în perioadă."],
       tables: [
         {
           title: "Cashflow curent",
@@ -281,8 +282,13 @@ export async function cashFlow({ store, p, today }: Ctx): Promise<ReportOut> {
 
 /* ───────── Cheltuieli ───────── */
 
-export async function cheltuieli({ store, p }: Ctx): Promise<ReportOut> {
-  const [vinv, exp, vehicles] = await Promise.all([store.all<VendorInvoiceData>("vendor_invoice"), store.all<ExpenseData>("expense"), store.all<VehicleData>("vehicle")]);
+export async function cheltuieli({ store, p, rates }: Ctx): Promise<ReportOut> {
+  const [vinv, exp, vehicles, orders] = await Promise.all([store.all<VendorInvoiceData>("vendor_invoice"), store.all<ExpenseData>("expense"), store.all<VehicleData>("vehicle"), store.all<OrderData>("order")]);
+  const perKm = new Map(vehicleCosts({ vehicles, orders, expenses: exp, invoices: vinv, from: p.from, to: p.to, toEur: converterFromRates(rates) }).map((r) => [r.plate, r]));
+  const costKm = (plateLabel: string): Cell => {
+    const r = perKm.get(plateLabel);
+    return r?.costPerKm != null ? Math.round(r.costPerKm * 100) / 100 : "—";
+  };
   type Item = { category: string; type: "direct" | "indirect"; vehicleId?: string; currency: Currency; amount: number };
   const items: Item[] = [];
   for (const r of vinv) if (r.data.issueDate >= p.from && r.data.issueDate <= p.to) items.push({ category: r.data.category || "Altele", type: r.data.expenseType, vehicleId: r.data.vehicleId, currency: r.data.currency, amount: r.data.totals?.net ?? 0 });
@@ -313,7 +319,7 @@ export async function cheltuieli({ store, p }: Ctx): Promise<ReportOut> {
     notes: ["Facturi de la furnizori (fără TVA) și cheltuieli introduse manual, după data documentului. Sumele pe monede diferite nu se adună."],
     tables: [
       { title: "Pe categorie", cols: [{ label: "Categorie" }, { label: "Monedă" }, { label: "Documente", kind: "int" }, { label: "Direct", kind: "money", hideBelow: "sm" }, { label: "Indirect", kind: "money", hideBelow: "sm" }, { label: "Total", kind: "money" }], rows: byCat.map((e) => [e.k, e.c, e.n, e.direct, e.indirect, e.total]), empty: "Nicio cheltuială în perioadă." },
-      { title: "Pe vehicul", cols: [{ label: "Vehicul" }, { label: "Monedă" }, { label: "Documente", kind: "int" }, { label: "Direct", kind: "money", hideBelow: "sm" }, { label: "Indirect", kind: "money", hideBelow: "sm" }, { label: "Total", kind: "money" }], rows: byVeh.map((e) => [e.k, e.c, e.n, e.direct, e.indirect, e.total]), empty: "Nicio cheltuială în perioadă." },
+      { title: "Pe vehicul", cols: [{ label: "Vehicul" }, { label: "Monedă" }, { label: "Documente", kind: "int" }, { label: "Direct", kind: "money", hideBelow: "sm" }, { label: "Indirect", kind: "money", hideBelow: "sm" }, { label: "Total", kind: "money" }, { label: "Cost / km (EUR)", kind: "money", hideBelow: "md" }], rows: byVeh.map((e) => [e.k, e.c, e.n, e.direct, e.indirect, e.total, costKm(e.k)]), empty: "Nicio cheltuială în perioadă." },
       { title: "Directe vs indirecte", cols: [{ label: "Tip" }, { label: "Monedă" }, { label: "Documente", kind: "int" }, { label: "Total", kind: "money" }], rows: byType.map((e) => [e.k, e.c, e.n, e.total]), empty: "Nicio cheltuială în perioadă." },
     ],
   };

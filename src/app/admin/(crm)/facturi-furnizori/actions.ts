@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { tms } from "@/lib/tms/store";
-import { clean, guard, isIsoDate, num, req, rowNum, rowStr, rows, str, type ActionState } from "@/lib/tms/forms";
+import { clean, guard, int, isIsoDate, num, req, rowNum, rowStr, rows, str, type ActionState } from "@/lib/tms/forms";
 import { PAYMENT_METHODS, addDays, round2, simpleTotals, type Currency, type PaymentMethod, type VendorData, type VendorInvoiceData } from "@/lib/tms/kinds";
 import { addPaymentTo, getOfKind, removePaymentFrom, saveUpload } from "../facturi/lib";
 
@@ -12,6 +12,8 @@ const refresh = (id?: string) => {
   if (id) revalidatePath(`/admin/facturi-furnizori/${id}`);
   revalidatePath("/admin/incasari");
 };
+
+const positive = (n: number | undefined) => (n != null && n > 0 ? n : undefined);
 
 export async function saveVendorInvoice(_prev: ActionState, fd: FormData): Promise<ActionState> {
   return guard(async () => {
@@ -45,6 +47,8 @@ export async function saveVendorInvoice(_prev: ActionState, fd: FormData): Promi
       category: str(fd, "category") ?? "Altele",
       expenseType: str(fd, "expenseType") === "direct" ? ("direct" as const) : ("indirect" as const),
       vehicleId: str(fd, "vehicleId"),
+      liters: str(fd, "category") === "Combustibil" ? positive(num(fd, "liters")) : undefined,
+      odometerKm: str(fd, "category") === "Combustibil" ? positive(int(fd, "odometerKm")) : undefined,
       issueDate: issueDate as string,
       dueDate: addDays(issueDate as string, dueDays),
       currency,

@@ -54,7 +54,7 @@ export function Panel({ title, subtitle, actions, children, className = "", body
             {title ? <h2 className="a-h2">{title}</h2> : null}
             {subtitle ? <p className="mt-0.5 text-[0.8125rem] text-ink-3">{subtitle}</p> : null}
           </div>
-          {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+          {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
       ) : null}
       {flush ? children : <div className={`a-panel-body ${bodyClassName}`}>{children}</div>}

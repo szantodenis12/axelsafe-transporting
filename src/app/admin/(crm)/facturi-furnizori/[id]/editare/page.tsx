@@ -20,7 +20,7 @@ export default async function EditVendorInvoicePage({ params }: { params: Promis
     <>
       <PageHeader title={`Editare ${d.invoiceNumber}`} crumbs={[{ href: "/admin/facturi-furnizori", label: "Facturi furnizori" }, { href: `/admin/facturi-furnizori/${id}`, label: d.invoiceNumber }, { label: "Editare" }]} />
       <VendorInvoiceForm
-        values={{ id, invoiceNumber: d.invoiceNumber, partnerId: d.partnerId, description: d.description ?? "", category: d.category, expenseType: d.expenseType, vehicleId: d.vehicleId ?? "", issueDate: d.issueDate, dueDays: days, currency: d.currency, exchangeRate: d.exchangeRate ? String(d.exchangeRate).replace(".", ",") : "", lines: d.lines }}
+        values={{ id, invoiceNumber: d.invoiceNumber, partnerId: d.partnerId, description: d.description ?? "", category: d.category, expenseType: d.expenseType, vehicleId: d.vehicleId ?? "", liters: d.liters != null ? String(d.liters).replace(".", ",") : "", odometerKm: d.odometerKm != null ? String(d.odometerKm) : "", issueDate: d.issueDate, dueDays: days, currency: d.currency, exchangeRate: d.exchangeRate ? String(d.exchangeRate).replace(".", ",") : "", lines: d.lines }}
         vendors={ctx.vendors}
         categories={ctx.categories}
         vehicles={ctx.vehicles}

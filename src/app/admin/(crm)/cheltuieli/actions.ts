@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { tms } from "@/lib/tms/store";
-import { bool, clean, guard, isIsoDate, num, req, str, type ActionState } from "@/lib/tms/forms";
+import { bool, clean, guard, int, isIsoDate, num, req, str, type ActionState } from "@/lib/tms/forms";
 import { CURRENCIES, type Currency, type ExpenseData, type VendorData } from "@/lib/tms/kinds";
 import { readUpload } from "../flota/shared";
 
@@ -19,6 +19,11 @@ export async function saveExpense(_prev: ActionState, fd: FormData): Promise<Act
     if (!isIsoDate(date)) fieldErrors.date = "Alege data.";
     if (amount == null || amount < 0) fieldErrors.amount = "Completează suma.";
     if (!currency) fieldErrors.currency = "Alege moneda.";
+    const fuel = category === "Combustibil";
+    const liters = fuel ? num(fd, "liters") : undefined;
+    const odometerKm = fuel ? int(fd, "odometerKm") : undefined;
+    if (liters != null && liters <= 0) fieldErrors.liters = "Litrii trebuie să fie mai mari ca 0.";
+    if (odometerKm != null && odometerKm <= 0) fieldErrors.odometerKm = "Kilometrajul trebuie să fie mai mare ca 0.";
     if (Object.keys(fieldErrors).length || amount == null || !currency) return { error: "Verifică câmpurile marcate.", fieldErrors };
 
     const file = await readUpload(fd, "file");
@@ -33,6 +38,8 @@ export async function saveExpense(_prev: ActionState, fd: FormData): Promise<Act
       expenseType: str(fd, "expenseType") === "direct" ? ("direct" as const) : ("indirect" as const),
       vehicleId: str(fd, "vehicleId"),
       driverId: str(fd, "driverId"),
+      liters,
+      odometerKm,
       date,
       currency: currency as Currency,
       amount,

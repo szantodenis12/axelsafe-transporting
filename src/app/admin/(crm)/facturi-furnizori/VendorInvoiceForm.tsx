@@ -3,6 +3,7 @@ import { Field, FormSection, SelectOptions } from "@/components/admin/kit";
 import { ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/client";
 import type { Currency } from "@/lib/tms/kinds";
 import { CurrencyAndLines, DueFields, type SimpleLine } from "../facturi/fields";
+import { CategoryFuelFields } from "../cheltuieli/CategoryFuelFields";
 import { saveVendorInvoice } from "./actions";
 
 export type VendorFormValues = {
@@ -13,6 +14,8 @@ export type VendorFormValues = {
   category: string;
   expenseType: "direct" | "indirect";
   vehicleId: string;
+  liters?: string;
+  odometerKm?: string;
   issueDate: string;
   dueDays: number;
   currency: Currency;
@@ -37,11 +40,7 @@ export function VendorInvoiceForm({ values, vendors, categories, vehicles }: { v
           </select>
           <FieldError name="partnerId" />
         </Field>
-        <Field label="Categorie" name="category" required className="col-span-12 sm:col-span-6 md:col-span-4">
-          <select id="category" name="category" defaultValue={values.category} className="a-select">
-            <SelectOptions options={categories} />
-          </select>
-        </Field>
+        <CategoryFuelFields categories={categories} defaultCategory={values.category} defaultLiters={values.liters} defaultKm={values.odometerKm} categoryClass="col-span-12 sm:col-span-6 md:col-span-4" />
         <Field label="Tip cheltuială" name="expenseType" className="col-span-12 sm:col-span-6 md:col-span-3">
           <select id="expenseType" name="expenseType" defaultValue={values.expenseType} className="a-select">
             <option value="indirect">Indirectă</option>

@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Archive, ExternalLink, FileText, Pencil, Trash2, Upload } from "lucide-react";
 import { DataTable, DescList, EmptyState, EventLog, Field, PageHeader, Panel, StatusBadge, Tabs, type Column } from "@/components/admin/kit";
 import { ActionButton, ActionForm, FieldError, SubmitButton } from "@/components/admin/kit/client";
 import { fmtByCurrency, fmtDate, fmtDateTime, fmtInt, fmtMoney, sumByCurrency } from "@/lib/tms/format";
-import { OWNERSHIP, VEHICLE_ALERT_TYPES, VEHICLE_STATUS, routeLabel, type ExpenseData, type OrderData, type VehicleData } from "@/lib/tms/kinds";
+import { OWNERSHIP, VEHICLE_ALERT_TYPES, VEHICLE_STATUS, routeLabel, today, type ExpenseData, type OrderData, type VehicleData, type VendorInvoiceData } from "@/lib/tms/kinds";
+import { addMonths, estimateOdometer, fuelFills, fuelStats, orderOnVehicle, planStatus, positionKm, sortedReadings } from "@/lib/tms/fleet";
 import { tms } from "@/lib/tms/store";
 import type { TmsRecord } from "@/lib/tms/types";
 import { archiveVehicle, deleteVehicleAlert, deleteVehicleDoc, saveVehicleAlert, toggleVehicleAlert, uploadVehicleDoc } from "../actions";
+import { CostPerKmPanel } from "../../cheltuieli/CostPerKmPanel";
 import { AlertsManager } from "../AlertsManager";
+import { KilometrajTab } from "../KilometrajTab";
+import { MentenantaTab } from "../MentenantaTab";
 import { fileHref, nextAlert, normPlate } from "../shared";
 
 export const metadata: Metadata = { title: "Vehicul" };
@@ -18,12 +23,12 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 const DOC_TYPES = ["CIV", "Certificat de înmatriculare", "Copie conformă", "Asigurare CMR", "Licență transport", "Altele"];
-const FIELD_LABELS: Record<string, string> = { plate: "Nr. înmatriculare", make: "Marcă / Model", status: "Status", ownerName: "Proprietar", driverId: "Șofer", type: "Tip", vin: "VIN", alerts: "Alerte", files: "Documente", notes: "Observații" };
+const FIELD_LABELS: Record<string, string> = { plate: "Nr. înmatriculare", make: "Marcă / Model", status: "Status", ownerName: "Proprietar", driverId: "Șofer", type: "Tip", vin: "VIN", alerts: "Alerte", odometer: "Kilometraj", maintenance: "Mentenanță", files: "Documente", notes: "Observații" };
 
 export default async function VehiclePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
   const { id } = await params;
   const sp = await searchParams;
-  const tab = ["info", "alerte", "documente", "comenzi", "cheltuieli", "istoric"].includes(one(sp.tab)) ? one(sp.tab) : "info";
+  const tab = ["info", "alerte", "kilometraj", "mentenanta", "documente", "comenzi", "cheltuieli", "istoric"].includes(one(sp.tab)) ? one(sp.tab) : "info";
   const { store } = await tms();
   const rec = await store.get<VehicleData>(id);
   if (!rec || rec.kind !== "vehicle") notFound();
@@ -41,12 +46,21 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
     orders = rows.filter((o) => normPlate(o.data.vehicle?.plate) === plate || o.data.vehicle?.vehicleId === id);
   }
   if (tab === "cheltuieli") expenses = (await store.all<ExpenseData>("expense", { vehicleId: id })).sort((a, b) => b.data.date.localeCompare(a.data.date));
+  let fleetOrders: TmsRecord<OrderData>[] = [];
+  let fuelExpenses: TmsRecord<ExpenseData>[] = [];
+  let fuelInvoices: TmsRecord<VendorInvoiceData>[] = [];
+  if (tab === "kilometraj" || tab === "mentenanta") fleetOrders = (await store.all<OrderData>("order")).filter((o) => orderOnVehicle(o.data, id, v.plate));
+  if (tab === "kilometraj") [fuelExpenses, fuelInvoices] = await Promise.all([store.all<ExpenseData>("expense", { vehicleId: id }), store.all<VendorInvoiceData>("vendor_invoice", { vehicleId: id })]);
+  const nowIso = today();
+  const est = tab === "kilometraj" || tab === "mentenanta" ? estimateOdometer(rec, fleetOrders) : null;
   const events = tab === "istoric" ? await store.events(id) : [];
   const driver = v.driverId && tab === "info" ? await store.get<{ name: string }>(v.driverId) : null;
 
   const tabs = [
     { key: "info", label: "Informații", href: base },
     { key: "alerte", label: "Alerte / expirări", href: `${base}?tab=alerte`, count: openAlerts },
+    { key: "kilometraj", label: "Kilometraj", href: `${base}?tab=kilometraj` },
+    { key: "mentenanta", label: "Mentenanță", href: `${base}?tab=mentenanta`, count: v.maintenance?.length },
     { key: "documente", label: "Documente", href: `${base}?tab=documente`, count: v.files?.length },
     { key: "comenzi", label: "Comenzi", href: `${base}?tab=comenzi` },
     { key: "cheltuieli", label: "Cheltuieli", href: `${base}?tab=cheltuieli` },
@@ -179,6 +193,22 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         <AlertsManager id={id} alerts={v.alerts ?? []} suggestions={VEHICLE_ALERT_TYPES} editId={one(sp.alert) || undefined} tabHref={`${base}?tab=alerte`} save={saveVehicleAlert} toggle={toggleVehicleAlert} remove={deleteVehicleAlert} showKm />
       ) : null}
 
+      {tab === "kilometraj" && est ? (
+        <KilometrajTab id={id} est={est} positions={positionKm(rec, fleetOrders, est.base?.date)} stats={fuelStats(fuelFills(id, fuelExpenses, fuelInvoices), nowIso)} readings={sortedReadings(v)} />
+      ) : null}
+
+      {tab === "mentenanta" && est ? (
+        <MentenantaTab
+          id={id}
+          currentKm={est.km}
+          estimated={est.trips.length > 0}
+          plans={(v.maintenance ?? []).map((p) => planStatus(p, est.km, nowIso))}
+          editId={one(sp.plan) || undefined}
+          doneId={one(sp.done) || undefined}
+          tabHref={`${base}?tab=mentenanta`}
+        />
+      ) : null}
+
       {tab === "documente" ? (
         <div className="space-y-6">
           <Panel flush title="Documente">
@@ -219,6 +249,10 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
       ) : null}
 
       {tab === "cheltuieli" ? (
+        <div className="space-y-6">
+        <Suspense fallback={<Panel title="Cost pe km pe camion"><p className="text-[0.875rem] text-ink-3">Se calculează…</p></Panel>}>
+          <CostPerKmPanel store={store} vehicleId={id} from={addMonths(nowIso, -3)} to={nowIso} />
+        </Suspense>
         <Panel
           flush
           title="Cheltuieli"
@@ -231,6 +265,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         >
           <DataTable columns={expCols} rows={expenses} rowKey={(e) => e.id} empty={<EmptyState title="Nicio cheltuială înregistrată pentru acest vehicul" />} />
         </Panel>
+        </div>
       ) : null}
 
       {tab === "istoric" ? (

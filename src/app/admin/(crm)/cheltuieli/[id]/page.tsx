@@ -11,7 +11,7 @@ import { expenseOptions } from "../options";
 
 export const metadata: Metadata = { title: "Cheltuială" };
 
-const FIELD_LABELS: Record<string, string> = { category: "Categorie", vendorName: "Furnizor", vehicleId: "Vehicul", driverId: "Șofer", date: "Data", amount: "Sumă", currency: "Monedă", vatRate: "TVA", paid: "Plătită", description: "Descriere", expenseType: "Tip", file: "Document" };
+const FIELD_LABELS: Record<string, string> = { category: "Categorie", vendorName: "Furnizor", vehicleId: "Vehicul", driverId: "Șofer", date: "Data", amount: "Sumă", currency: "Monedă", vatRate: "TVA", paid: "Plătită", description: "Descriere", expenseType: "Tip", file: "Document", liters: "Litri", odometerKm: "Kilometraj la alimentare" };
 
 export default async function ExpensePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Truck } from "lucide-react";
 import { Badge, DataTable, EmptyState, FilterBar, FilterSelect, PageHeader, Pagination, Panel, StatusBadge, qs, type Column } from "@/components/admin/kit";
-import { fmtDate } from "@/lib/tms/format";
-import { OWNERSHIP, VEHICLE_STATUS, VEHICLE_TYPES, type CarrierData, type VehicleData } from "@/lib/tms/kinds";
+import { fuelFills, fuelStats } from "@/lib/tms/fleet";
+import { fmtDate, fmtNum } from "@/lib/tms/format";
+import { OWNERSHIP, VEHICLE_STATUS, VEHICLE_TYPES, today, type CarrierData, type ExpenseData, type VehicleData, type VendorInvoiceData } from "@/lib/tms/kinds";
 import type { TmsRecord } from "@/lib/tms/types";
 import { tms } from "@/lib/tms/store";
 import { alertState, daysLabel, nextAlert } from "./shared";
@@ -26,10 +27,14 @@ export default async function FleetPage({ searchParams }: { searchParams: SP }) 
   const where: Record<string, string> = {};
   if (owner) where.ownerId = owner;
   if (type) where.type = type;
-  const [{ rows, total }, carriers] = await Promise.all([
+  const [{ rows, total }, carriers, fuelExpenses, fuelInvoices] = await Promise.all([
     store.list<VehicleData>("vehicle", { search: q || undefined, status: status || undefined, where: Object.keys(where).length ? where : undefined, limit: PER_PAGE, offset: (page - 1) * PER_PAGE, order: "updated_desc" }),
     store.all<CarrierData>("carrier"),
+    store.all<ExpenseData>("expense", { category: "Combustibil" }),
+    store.all<VendorInvoiceData>("vendor_invoice", { category: "Combustibil" }),
   ]);
+  const todayIso = today();
+  const consumption = (id: string) => fuelStats(fuelFills(id, fuelExpenses, fuelInvoices), todayIso);
   const owners = ownerOptions(carriers);
 
   const columns: Column<TmsRecord<VehicleData>>[] = [
@@ -56,6 +61,17 @@ export default async function FleetPage({ searchParams }: { searchParams: SP }) 
       ),
     },
     { key: "status", label: "Status", render: (r) => <StatusBadge kind="vehicle" status={r.data.status} /> },
+    {
+      key: "consumption",
+      label: "Consum mediu",
+      num: true,
+      hideBelow: "md",
+      render: (r) => {
+        const c = consumption(r.id);
+        const v = c.avg90 ?? c.last?.l100 ?? null;
+        return v == null ? <span className="muted">—</span> : <span className="tabular whitespace-nowrap" title={c.avg90 != null ? "Medie pe 90 de zile" : "Ultimul consum"}>{fmtNum(v, 1)} l/100 km</span>;
+      },
+    },
     {
       key: "alert",
       label: "Următoarea expirare",

@@ -4,6 +4,8 @@
  * SERVER ONLY (takes a store).
  */
 import { distToPolylineKm, distToSegmentKm, haversineKm, type LatLon } from "./geo";
+import { DRIVEN_STATUS, estimateOdometer, planStatus } from "./fleet";
+import { fmtInt } from "./format";
 import { addDays, type CarrierData, type CarrierInvoiceData, type ClientData, type DriverData, type InvoiceData, type OrderData, type RouteData, type VehicleData } from "./kinds";
 import { gpsStops, stopTime } from "./order-map";
 import { nextUnload, plannedUnloadMs, tripEstimate } from "./trip";
@@ -101,6 +103,7 @@ export async function computeAlerts(store: TmsStore, opts: { invoiceSoonDays?: n
     }
   };
   for (const v of vehicles) if (v.data.status !== "sold") dated("fleet", v.data.plate, `/admin/flota/${v.id}`, v.data.alerts);
+  await maintenanceAlerts(store, vehicles, today, out);
   for (const p of drivers) if (p.data.active) {
     dated("drivers", p.data.name, `/admin/angajati/${p.id}`, p.data.alerts);
     if (p.data.licence?.expiry) dated("drivers", p.data.name, `/admin/angajati/${p.id}`, [{ id: "licence", type: "Permis de conducere", expiry: p.data.licence.expiry, daysBefore: 30 }]);
@@ -129,6 +132,34 @@ export async function computeAlerts(store: TmsStore, opts: { invoiceSoonDays?: n
 
   out.push(...(await tripAlerts(store, today)));
   return out.sort((a, b) => a.days - b.days);
+}
+
+/** Maintenance plans (by km and / or months) of the fleet. Orders are loaded once, and only when some vehicle has a km plan. */
+async function maintenanceAlerts(store: TmsStore, vehicles: TmsRecord<VehicleData>[], today: string, out: Alert[]): Promise<void> {
+  const withPlans = vehicles.filter((v) => v.data.status !== "sold" && (v.data.maintenance?.length ?? 0) > 0);
+  if (!withPlans.length) return;
+  const needsKm = withPlans.some((v) => v.data.maintenance?.some((m) => m.everyKm));
+  const orders = needsKm ? (await store.list<OrderData>("order", { status: [...DRIVEN_STATUS], limit: 5000 })).rows : [];
+  for (const v of withPlans) {
+    const km = needsKm ? estimateOdometer(v, orders).km : null;
+    for (const plan of v.data.maintenance ?? []) {
+      const st = planStatus(plan, km, today);
+      if (st.level !== "soon" && st.level !== "overdue") continue;
+      const parts: string[] = [];
+      if (st.byKm && st.remainingKm != null && st.nextKm != null) parts.push(st.remainingKm < 0 ? `depășit cu ${fmtInt(-st.remainingKm)} km` : `mai sunt ${fmtInt(st.remainingKm)} km`, `scadent la ${fmtInt(st.nextKm)} km`);
+      if (st.byDate && st.remainingDays != null && st.nextDate) parts.push(st.remainingDays < 0 ? `depășit cu ${-st.remainingDays} zile` : `mai sunt ${st.remainingDays} zile`);
+      const dateBased = st.byDate && st.nextDate != null && st.remainingDays != null;
+      out.push({
+        tab: "fleet",
+        level: st.level,
+        title: `${plan.type} · ${v.data.plate}`,
+        detail: parts.join(" · ") || plan.notes,
+        date: dateBased ? (st.nextDate as string) : today,
+        days: dateBased ? (st.remainingDays as number) : 0,
+        href: `/admin/flota/${v.id}?tab=mentenanta`,
+      });
+    }
+  }
 }
 
 const bucharest = (ms: number) => new Date(ms).toLocaleString("sv-SE", { timeZone: "Europe/Bucharest" }); // 2026-12-04 08:00:00

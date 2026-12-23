@@ -424,6 +424,9 @@ export type VendorInvoiceData = {
   category: string;
   expenseType: "direct" | "indirect";
   vehicleId?: string;
+  /** Combustibil: litri alimentați și kilometrajul la alimentare (pentru consumul mediu). */
+  liters?: number;
+  odometerKm?: number;
   /** Id-ul mesajului ANAF SPV din care a fost importată. */
   anafIndex?: string;
   issueDate: string;
@@ -459,6 +462,14 @@ export const VEHICLE_STATUS = { active: "Activ", inactive: "Inactiv temporar", s
 export const OWNERSHIP = { owned: "Proprietar", leasing: "Leasing", rented: "Închiriat" } as const;
 export const VEHICLE_ALERT_TYPES = ["ITP", "Poliță RCA", "Poliță Casco", "Asigurare CMR", "Licență transport", "Copie conformă", "Rovinietă", "Tahograf", "Schimb ulei", "Anvelope", "Plăcuțe frână", "Discuri frână", "Stingător", "Trusă medicală", "Revizie", "Altele"] as const;
 
+export const MAINTENANCE_TYPES = ["Schimb ulei", "Revizie generală", "Filtre", "Plăcuțe frână", "Discuri frână", "Anvelope", "Ungere", "Altele"] as const;
+export const DEFAULT_WARN_KM = 1500;
+
+/** O citire a kilometrajului (odometru). `trip` / `gps` sunt rezervate citirilor automate. */
+export type OdometerReading = { id: string; date: string; km: number; source: "manual" | "trip" | "gps"; note?: string };
+/** Plan de mentenanță după km și / sau timp. */
+export type MaintenancePlan = { id: string; type: string; everyKm?: number; everyMonths?: number; lastKm?: number; lastDate?: string; warnKm?: number; notes?: string };
+
 export type DatedAlert = { id: string; type: string; date?: string; expiry: string; daysBefore: number; km?: number; notes?: string; done?: boolean };
 
 export type VehicleData = {
@@ -482,6 +493,8 @@ export type VehicleData = {
   height?: number;
   gps?: { provider?: string; deviceId?: string };
   alerts: DatedAlert[];
+  odometer?: OdometerReading[];
+  maintenance?: MaintenancePlan[];
   files?: { path: string; name: string; docType?: string; uploadedAt: string }[];
   notes?: string;
 };
@@ -514,6 +527,9 @@ export type ExpenseData = {
   expenseType: "direct" | "indirect";
   vehicleId?: string;
   driverId?: string;
+  /** Combustibil: litri alimentați și kilometrajul la alimentare (pentru consumul mediu). */
+  liters?: number;
+  odometerKm?: number;
   date: string;
   currency: Currency;
   exchangeRate?: number;
