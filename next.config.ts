@@ -26,7 +26,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // EN is the default locale. Root → /en (308). Update when RO/ES go live.
-    return [{ source: "/", destination: "/en", permanent: true }, ...localised.redirects];
+    // The old Vercel address (used while the site was a demo) → the client's domain, so search engines only index one copy.
+    // Only the production alias: preview deployments (axelsafe-transporting-<hash>-….vercel.app) keep working.
+    const toDomain = { source: "/:path*", has: [{ type: "host" as const, value: "axelsafe-transporting.vercel.app" }], destination: "https://www.axelsafe-transporting.com/:path*", permanent: true };
+    return [toDomain, { source: "/", destination: "/en", permanent: true }, ...localised.redirects];
   },
   async rewrites() {
     // localised slugs (e.g. /ro/ghiduri) → the app/ folder named after the EN slug
