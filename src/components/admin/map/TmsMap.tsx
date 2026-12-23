@@ -86,6 +86,10 @@ export function TmsMap({ markers = [], polylines = [], fitBounds = true, fitKey 
   const { theme } = useTheme();
   const host = useRef<HTMLDivElement>(null);
   const [L, setL] = useState<typeof Leaflet | null>(null);
+  // Bumped every time a Leaflet map instance is created. Next 16 keeps visited routes alive in a hidden <Activity>:
+  // effects are cleaned up when you leave (map.remove()) and re-run when you come back, creating a NEW map — `L` is
+  // unchanged then, so without this counter the tile + marker effects would not re-run and the map would stay empty.
+  const [mapGen, setMapGen] = useState(0);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const tileRef = useRef<Leaflet.TileLayer | null>(null);
   const layerRef = useRef<Leaflet.LayerGroup | null>(null);
@@ -113,6 +117,7 @@ export function TmsMap({ markers = [], polylines = [], fitBounds = true, fitKey 
       ro = new ResizeObserver(() => map.invalidateSize());
       ro.observe(host.current);
       setL(lib);
+      setMapGen((g) => g + 1);
     })();
     return () => {
       disposed = true;
@@ -133,7 +138,7 @@ export function TmsMap({ markers = [], polylines = [], fitBounds = true, fitKey 
     const t = TILES[theme];
     tileRef.current = L.tileLayer(t.url, { attribution: t.attribution, subdomains: t.subdomains, maxZoom: 19 }).addTo(map);
     tileRef.current.bringToBack();
-  }, [L, theme]);
+  }, [L, theme, mapGen]);
 
   // markers + lines
   useEffect(() => {
@@ -172,7 +177,7 @@ export function TmsMap({ markers = [], polylines = [], fitBounds = true, fitKey 
       if (bounds.length === 1) map.setView(bounds[0], 9);
       else map.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
     }
-  }, [L, markers, polylines, fitBounds, fitKey, draggableWaypoints]);
+  }, [L, markers, polylines, fitBounds, fitKey, draggableWaypoints, mapGen]);
 
   return (
     <div className={`tms-map ${className}`} style={{ height }}>
