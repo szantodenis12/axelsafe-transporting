@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin, Plus } from "lucide-react";
+import { MapPin, MapPinned, Plus } from "lucide-react";
 import { DataTable, EmptyState, FilterBar, FilterSelect, PageHeader, Pagination, Panel, qs, type Column } from "@/components/admin/kit";
 import { COUNTRIES, type LocationData } from "@/lib/tms/kinds";
 import type { TmsRecord } from "@/lib/tms/types";
+import { mapsUrl } from "@/lib/tms/maps";
 import { tms } from "@/lib/tms/store";
 
 export const metadata: Metadata = { title: "Locații salvate" };
@@ -41,6 +42,15 @@ export default async function LocationsPage({ searchParams }: { searchParams: SP
     { key: "country", label: "Țară", render: (r) => COUNTRIES[r.data.country] ?? r.data.country },
     { key: "contact", label: "Persoană de contact", hideBelow: "md", render: (r) => <span className="muted">{[r.data.contact, r.data.phone].filter(Boolean).join(" · ") || "—"}</span> },
     { key: "gps", label: "Coordonate GPS", hideBelow: "lg", render: (r) => <span className="muted tabular">{r.data.gps ?? "—"}</span> },
+    {
+      key: "map",
+      label: "Hartă",
+      render: (r) => (
+        <a href={mapsUrl(r.data)} target="_blank" rel="noopener noreferrer" className="a-btn a-btn-sm" title={r.data.gps ? "Deschide punctul GPS în Google Maps" : "Caută adresa în Google Maps"}>
+          <MapPinned size={14} aria-hidden /> Deschide în Maps
+        </a>
+      ),
+    },
   ];
 
   return (
