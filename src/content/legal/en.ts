@@ -93,6 +93,7 @@ export const privacyPolicy: LegalDoc = {
             ["To organise and coordinate a confirmed shipment", "Performance of the contract (Art. 6(1)(b))"],
             ["To keep accounting and tax records", "Legal obligation (Art. 6(1)(c)), under Romanian law"],
             ["To see which pages and campaigns requests come from", "Legitimate interest (Art. 6(1)(f))"],
+            ["To measure how well our ads work (Meta Pixel), only if you accept marketing cookies", "Your consent (Art. 6(1)(a) GDPR and Art. 4(5) of Romanian Law no. 506/2004). You can withdraw it at any time from \"Cookie settings\" in the website footer"],
             ["To protect the website from abuse and automated submissions", "Legitimate interest (Art. 6(1)(f))"],
           ],
         },
@@ -113,6 +114,7 @@ export const privacyPolicy: LegalDoc = {
             "To the carrier performing the shipment: only the contact details and the information needed for loading and delivery, after you have confirmed the transport.",
             "To our technical providers: the company that hosts the website, the provider of the database where requests are saved and the email service that notifies the team of a new request. They act only on our instructions, under a contract.",
             "To our accountant, lawyer or public authorities, where the law requires it.",
+            "To measurement tool providers, only if you accept marketing cookies: Meta Platforms Ireland Ltd. (Meta Pixel), to measure how well our ads work, and Google Ireland Ltd. (Google Tag Manager, the container that switches tags on only according to your choice). Each processes data under its own privacy policy (https://www.facebook.com/privacy/policy/).",
           ],
         },
         {
@@ -128,7 +130,7 @@ export const privacyPolicy: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "Some technical providers may have servers or staff outside the European Economic Area. In that case, the transfer takes place only on the basis of an adequacy decision by the European Commission (for example the EU-US Data Privacy Framework) or standard contractual clauses approved by the Commission. You can ask us for a copy of the safeguards that apply.",
+          text: "Some technical providers may have servers or staff outside the European Economic Area. In that case, the transfer takes place only on the basis of an adequacy decision by the European Commission (for example the EU-US Data Privacy Framework) or standard contractual clauses approved by the Commission. You can ask us for a copy of the safeguards that apply. If you accept marketing cookies, Meta Platforms Ireland Ltd. may transfer the data collected by Meta Pixel to the United States under the EU-US Data Privacy Framework.",
         },
       ],
     },
@@ -207,7 +209,7 @@ export const cookiePolicy: LegalDoc = {
   key: "cookies",
   eyebrow: "LEGAL / COOKIES",
   title: "Cookie Policy",
-  description: `Which cookies the ${legalName} website uses and why we do not show you a cookie banner.`,
+  description: `Which cookies the ${legalName} website uses, the choices the cookie banner gives you and how to change your decision at any time.`,
   status: `Last updated: ${UPDATED}`,
   sections: [
     {
@@ -224,51 +226,44 @@ export const cookiePolicy: LegalDoc = {
       id: "cookies-we-use",
       title: "Which cookies this website uses",
       blocks: [
-        {
-          type: "p",
-          text: "In short: none for visitors. The public pages of this website do not save cookies and do not use local storage in your browser. That is why we do not show you a cookie banner.",
-        },
-        { type: "p", text: "We do not use analytics, advertising or social media cookies, and we do not track you from one website to another." },
+        { type: "p", text: "The public pages of this website start with every optional cookie switched off. On your first visit we show a banner, and analytics and marketing cookies are switched on only if you accept them. Strictly necessary cookies do not require consent." },
         {
           type: "table",
           rows: [
-            [
-              "axel_admin_session (team only)",
-              "Saved only when an AXEL SAFE TRANSPORTING team member logs in to the internal admin area. It keeps the session open for 12 hours at most and is deleted on logout. It is strictly necessary, so it does not require consent (Art. 4(5) of Romanian Law no. 506/2004). Website visitors do not receive it.",
-            ],
+            ["axel_consent (local storage, necessary)", "Remembers your cookie choice (accepted categories, version and date). It stays in your browser for 6 months, after which we ask you again. It is strictly necessary and contains no personal data."],
+            ["axel_admin_session (team only)", "Saved only when an AXEL SAFE TRANSPORTING team member logs in to the internal admin area. It keeps the session open for 12 hours at most and is deleted on logout. It is strictly necessary, so it does not require consent (Art. 4(5) of Romanian Law no. 506/2004). Website visitors do not receive it."],
+            ["_fbp (Meta Pixel, marketing)", "First-party cookie set by Meta Pixel on this website, only if you accept marketing cookies. It identifies the browser so we can measure ads. Duration: 90 days. Provider: Meta Platforms Ireland Ltd."],
+            ["fr (Meta, marketing)", "Set by Meta on the facebook.com domain, only if you accept marketing cookies and Meta Pixel is active. Used to measure and deliver ads. Duration: 90 days. Provider: Meta Platforms Ireland Ltd."],
+            ["Google Tag Manager", "The container that loads tags (for example Meta Pixel) only according to your choice. Google Tag Manager itself does not set cookies. Provider: Google Ireland Ltd."],
             ["Form protection", "Handled on the server, with no cookies in your browser."],
             ["Fonts", "Loaded from our own server, not from Google, so opening a page does not send any data to Google Fonts."],
             ["WhatsApp button", "It is only a link. WhatsApp may set cookies only after you click and reach its website or app, under WhatsApp's own rules."],
           ],
         },
+        { type: "p", text: "Apart from the above we do not use social media cookies for profiling. Analytics cookies are offered as an option in the banner, but no analytics tool is active at the moment." },
       ],
     },
     {
-      id: "analytics",
-      title: "If we add optional cookies",
+      id: "consent",
+      title: "The cookie banner and your choice",
       blocks: [
-        {
-          type: "p",
-          text: "In future we may use analytics or advertising tools, for example to see which campaigns bring in requests. Before we switch them on:",
-        },
+        { type: "p", text: "On your first visit you see a banner with three options: \"Accept all\", \"Refuse\" and \"Settings\". \"Accept all\" and \"Refuse\" carry the same weight, and in \"Settings\" you can choose the Analytics and Marketing categories separately. The Necessary category is always on." },
         {
           type: "list",
           items: [
-            "we will ask for your consent through a banner, and optional cookies will start only if you accept;",
-            "you will be able to refuse as easily as you accept, and to withdraw your consent at any time;",
-            "we will update this page with the exact list of cookies, what each one does and how long it stays in your browser.",
+            "Until you choose, no analytics or marketing cookie is set and the measurement tags (including Meta Pixel) do not run.",
+            "Your choice is saved in your browser for 6 months; after that, or if we change the list of cookies, we ask you again.",
+            "You can change or withdraw your choice at any time from the \"Cookie settings\" link in the footer of every page. Withdrawing is as easy as consenting.",
           ],
         },
+        { type: "p", text: "If you accept marketing cookies, Meta Pixel (Meta Platforms Ireland Ltd.) measures visits to the website and the sending of a form, so we can assess how well our ads work. We do not send your name, email or phone number from the forms to Meta. Details of Meta's processing: https://www.facebook.com/privacy/policy/. Data may be transferred to the US under the EU-US Data Privacy Framework." },
       ],
     },
     {
       id: "managing",
       title: "How to control cookies",
       blocks: [
-        {
-          type: "p",
-          text: "You can view, block or delete cookies in your browser settings. Chrome, Firefox, Safari and Edge have help pages that show exactly how. On this website, blocking cookies changes nothing for you, because the public pages do not use them.",
-        },
+        { type: "p", text: "Besides \"Cookie settings\" in the footer, you can view, block or delete cookies in your browser settings. Chrome, Firefox, Safari and Edge have help pages that show exactly how. If you block the necessary storage, the website will keep working, but the banner will ask you again on every visit." },
       ],
     },
     {

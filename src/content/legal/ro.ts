@@ -78,6 +78,7 @@ export const privacyPolicy: LegalDoc = {
             ["Să organizăm și să coordonăm o cursă confirmată", "Executarea contractului (art. 6 alin. (1) lit. b))"],
             ["Să ținem evidența contabilă și fiscală", "Obligație legală (art. 6 alin. (1) lit. c)), conform legislației din România"],
             ["Să vedem din ce pagini și campanii vin cererile", "Interes legitim (art. 6 alin. (1) lit. f))"],
+            ["Să măsurăm eficiența reclamelor noastre (Meta Pixel), doar dacă accepți cookie-urile de marketing", "Consimțământul tău (art. 6 alin. (1) lit. a) GDPR și art. 4 alin. (5) din Legea nr. 506/2004). Îl poți retrage oricând din „Setări cookie-uri”, din subsolul site-ului"],
             ["Să protejăm site-ul de abuzuri și de trimiteri automate", "Interes legitim (art. 6 alin. (1) lit. f))"],
           ],
         },
@@ -98,6 +99,7 @@ export const privacyPolicy: LegalDoc = {
             "Transportatorului care face cursa: doar datele de contact și detaliile necesare pentru încărcare și livrare, după ce ai confirmat transportul.",
             "Furnizorilor noștri tehnici: firma care găzduiește site-ul, furnizorul bazei de date în care se salvează cererile și serviciul de e-mail prin care echipa e anunțată de o cerere nouă. Ei lucrează doar după instrucțiunile noastre, pe bază de contract.",
             "Contabilului, avocatului sau autorităților publice, atunci când legea ne obligă.",
+            "Furnizorilor de instrumente de măsurare, doar dacă accepți cookie-urile de marketing: Meta Platforms Ireland Ltd. (Meta Pixel), pentru măsurarea eficienței reclamelor, și Google Ireland Ltd. (Google Tag Manager, containerul care pornește etichetele numai în funcție de alegerea ta). Fiecare își prelucrează datele conform propriei politici de confidențialitate (https://www.facebook.com/privacy/policy/).",
           ],
         },
         {
@@ -113,7 +115,7 @@ export const privacyPolicy: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "Unii furnizori tehnici pot avea servere sau personal în afara Spațiului Economic European. În acest caz, transferul se face doar pe baza unei decizii de adecvare a Comisiei Europene (de exemplu EU-US Data Privacy Framework) sau a clauzelor contractuale standard aprobate de Comisie. Ne poți cere o copie a garanțiilor aplicabile.",
+          text: "Unii furnizori tehnici pot avea servere sau personal în afara Spațiului Economic European. În acest caz, transferul se face doar pe baza unei decizii de adecvare a Comisiei Europene (de exemplu EU-US Data Privacy Framework) sau a clauzelor contractuale standard aprobate de Comisie. Ne poți cere o copie a garanțiilor aplicabile. Dacă accepți cookie-urile de marketing, Meta Platforms Ireland Ltd. poate transfera datele colectate de Meta Pixel către Statele Unite, pe baza EU-US Data Privacy Framework.",
         },
       ],
     },
@@ -192,7 +194,7 @@ export const cookiePolicy: LegalDoc = {
   key: "cookies",
   eyebrow: "LEGAL / COOKIE-URI",
   title: "Politica de cookie-uri",
-  description: `Ce cookie-uri folosește site-ul ${legalName} și de ce nu îți afișăm un banner de cookie-uri.`,
+  description: `Ce cookie-uri folosește site-ul ${legalName}, ce alegeri îți oferim prin bannerul de cookie-uri și cum îți poți schimba oricând decizia.`,
   status: `Ultima actualizare: ${UPDATED}`,
   sections: [
     {
@@ -209,51 +211,44 @@ export const cookiePolicy: LegalDoc = {
       id: "cookies-we-use",
       title: "Ce cookie-uri folosește acest site",
       blocks: [
-        {
-          type: "p",
-          text: "Pe scurt: niciunul pentru vizitatori. Paginile publice ale site-ului nu salvează cookie-uri și nu folosesc stocarea locală în browserul tău. De aceea nu îți afișăm un banner de cookie-uri.",
-        },
-        { type: "p", text: "Nu folosim cookie-uri de analiză, de publicitate sau de rețele sociale și nu te urmărim de pe un site pe altul." },
+        { type: "p", text: "Paginile publice ale site-ului pornesc cu toate cookie-urile opționale oprite. La prima vizită îți afișăm un banner, iar cookie-urile de analiză și de marketing se activează doar dacă le accepți. Cookie-urile strict necesare nu cer acord." },
         {
           type: "table",
           rows: [
-            [
-              "axel_admin_session (doar pentru echipă)",
-              "Se salvează numai când un coleg AXEL SAFE TRANSPORTING intră în zona internă de administrare. Ține sesiunea deschisă cel mult 12 ore și se șterge la ieșirea din cont. Este strict necesar, deci nu cere acord (art. 4 alin. (5) din Legea nr. 506/2004). Vizitatorii site-ului nu îl primesc.",
-            ],
+            ["axel_consent (stocare locală, necesar)", "Ține minte alegerea ta privind cookie-urile (categoriile acceptate, versiunea și data). Rămâne în browser 6 luni, apoi te întrebăm din nou. Este strict necesar și nu conține date personale."],
+            ["axel_admin_session (doar pentru echipă)", "Se salvează numai când un coleg AXEL SAFE TRANSPORTING intră în zona internă de administrare. Ține sesiunea deschisă cel mult 12 ore și se șterge la ieșirea din cont. Este strict necesar, deci nu cere acord (art. 4 alin. (5) din Legea nr. 506/2004). Vizitatorii site-ului nu îl primesc."],
+            ["_fbp (Meta Pixel, marketing)", "Cookie propriu setat de Meta Pixel pe acest site, doar dacă accepți cookie-urile de marketing. Identifică browserul ca să măsurăm reclamele. Durată: 90 de zile. Furnizor: Meta Platforms Ireland Ltd."],
+            ["fr (Meta, marketing)", "Setat de Meta pe domeniul facebook.com, doar dacă accepți cookie-urile de marketing și Meta Pixel este activ. Folosit pentru măsurarea și livrarea reclamelor. Durată: 90 de zile. Furnizor: Meta Platforms Ireland Ltd."],
+            ["Google Tag Manager", "Este containerul care încarcă etichetele (de exemplu Meta Pixel) numai în funcție de alegerea ta. Google Tag Manager în sine nu setează cookie-uri. Furnizor: Google Ireland Ltd."],
             ["Protecția formularelor", "Se face pe server, fără cookie-uri în browserul tău."],
             ["Fonturi", "Le încărcăm de pe serverul nostru, nu de la Google, așa că deschiderea paginii nu trimite date către Google Fonts."],
             ["Butonul WhatsApp", "E doar un link. WhatsApp poate seta cookie-uri abia după ce dai click și ajungi pe site-ul sau în aplicația lor, conform regulilor WhatsApp."],
           ],
         },
+        { type: "p", text: "Nu folosim cookie-uri de rețele sociale pentru profilare în afara celor de mai sus. Cookie-urile de analiză sunt prevăzute ca opțiune în banner, dar în prezent nu este activ niciun instrument de analiză." },
       ],
     },
     {
-      id: "analytics",
-      title: "Dacă vom adăuga cookie-uri opționale",
+      id: "consent",
+      title: "Bannerul de cookie-uri și alegerea ta",
       blocks: [
-        {
-          type: "p",
-          text: "Pe viitor s-ar putea să folosim instrumente de analiză sau de publicitate, de exemplu ca să vedem ce campanii aduc cereri. Înainte să le pornim:",
-        },
+        { type: "p", text: "La prima vizită vezi un banner cu trei opțiuni: „Accept toate”, „Refuz” și „Setări”. „Accept toate” și „Refuz” au aceeași importanță, iar în „Setări” poți alege separat categoriile Analitice și Marketing. Categoria Necesare este mereu activă." },
         {
           type: "list",
           items: [
-            "îți cerem acordul printr-un banner, iar cookie-urile opționale pornesc doar dacă accepți;",
-            "poți refuza la fel de ușor cum accepți și poți retrage acordul oricând;",
-            "actualizăm această pagină cu lista exactă a cookie-urilor, rolul lor și cât timp rămân în browser.",
+            "Până nu alegi, niciun cookie de analiză sau de marketing nu este setat, iar etichetele de măsurare (inclusiv Meta Pixel) nu pornesc.",
+            "Alegerea ta este salvată 6 luni în browser; după acest termen, sau dacă schimbăm lista de cookie-uri, te întrebăm din nou.",
+            "Poți schimba sau retrage oricând alegerea din linkul „Setări cookie-uri” din subsolul fiecărei pagini. Retragerea e la fel de ușoară ca acordul.",
           ],
         },
+        { type: "p", text: "Dacă accepți cookie-urile de marketing, Meta Pixel (Meta Platforms Ireland Ltd.) măsoară vizitele pe site și trimiterea unui formular, ca să putem evalua eficiența reclamelor. Nu trimitem către Meta numele, e-mailul sau telefonul tău din formulare. Detalii despre prelucrările Meta: https://www.facebook.com/privacy/policy/. Datele pot fi transferate în SUA pe baza EU-US Data Privacy Framework." },
       ],
     },
     {
       id: "managing",
       title: "Cum controlezi cookie-urile",
       blocks: [
-        {
-          type: "p",
-          text: "Poți vedea, bloca sau șterge cookie-urile din setările browserului. Chrome, Firefox, Safari și Edge au pagini de ajutor care arată exact cum. Pe acest site, blocarea cookie-urilor nu schimbă nimic pentru tine, pentru că paginile publice nu le folosesc.",
-        },
+        { type: "p", text: "Pe lângă „Setări cookie-uri” din subsol, poți vedea, bloca sau șterge cookie-urile din setările browserului. Chrome, Firefox, Safari și Edge au pagini de ajutor care arată exact cum. Dacă blochezi cookie-urile necesare, site-ul tău va funcționa în continuare, dar bannerul te va întreba din nou la fiecare vizită." },
       ],
     },
     {

@@ -607,9 +607,9 @@ export function HeroStage({ hero, intro, originLabel, locale, networkPanel }: Pr
         {/* ── 01 Hero ── */}
         <div data-hero className="hero-block relative flex h-svh min-h-[600px] flex-col">
           <div className="wrap flex flex-1 flex-col justify-end pb-[clamp(40px,8vh,96px)] pt-[calc(var(--header-h)+40px)]">
-            <h1 className={`t-display${longTitle ? " t-display-long" : ""}`}>
+            <h1 className={longTitle ? "t-display t-display-long" : "t-display"}>
               {hero.titleLines.map((line, i) => (
-                <span key={line} className={`mask-line ${longTitle ? "lg:whitespace-nowrap" : "sm:whitespace-nowrap"}`}>
+                <span key={line} className={longTitle ? "mask-line lg:whitespace-nowrap" : "mask-line sm:whitespace-nowrap"}>
                   <span style={{ "--d": `${0.18 + i * 0.12}s` } as React.CSSProperties}>{line}</span>
                 </span>
               ))}

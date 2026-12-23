@@ -56,9 +56,14 @@ Notă: pe setup-ul nostru, modificările de CSS (globals.css) au cerut restart l
 
 Confirmate deja (nu le modificați): denumire, J, CUI, sediu, CAEN, office@ + 0759 419 010, transport@ + 0728 743 509, toată Europa, prelată / frigorific / mega.
 
-## Tracking (încă nu este în cod)
+## Tracking (în cod din 23.12.2026, ticket Epic Team #46)
 
-Când trecem la ads: GTM + Consent Mode v2 default denied + banner cookie, conform playbook-ului nostru (fără gtag/fbq hardcodate). Formularele trimit deja `lead_submit` în `dataLayer` doar după salvarea cu succes, cu `event_id` = requestId și fără date personale.
+- **GTM + Consent Mode v2**: `src/components/consent/ConsentHead.tsx` (în `<head>` din `src/app/[locale]/layout.tsx`) setează `dataLayer` + `gtag('consent','default', …denied…)` și reaplică alegerea salvată, apoi încarcă GTM **doar dacă** `NEXT_PUBLIC_GTM_ID` (`GTM-XXXXXXX`) e setat (Vercel Production + redeploy). Fără el nu se încarcă nimic. Niciun `fbq`/`gtag` hardcodat pentru tracking.
+- **Banner cookie-uri** EN/RO/ES: `src/components/consent/CookieBanner.tsx`, texte în `src/lib/consent/copy.ts`, logică în `src/lib/consent/index.ts`. Alegerea (`axel_consent`, localStorage, 6 luni, versiune `CONSENT_VERSION` – o creștem ca să re-întrebăm) → `gtag consent update` + eveniment `consent_update`. Link „Setări cookie-uri” în subsol. Adminul (`/admin`) și `/documente` au layout propriu, fără banner.
+- **SPA**: `RouteTracker` împinge `virtual_page_view` la navigări (nu la prima încărcare).
+- **Lead**: formularele împing `lead_submit` `{form, event_id = requestId}` după salvare, fără date personale (neschimbat).
+- **Meta Pixel 1730408638432797** trăiește în container: import `docs/gtm/axelsafe-gtm-container.json`, instrucțiuni și teste în `docs/gtm/README.md` (pentru Roland). CAPI și verificarea domeniului = tichet separat.
+- Politica de confidențialitate și cea de cookie-uri (EN/RO/ES) descriu Meta Pixel, Google Tag Manager, cookie-urile `_fbp`/`fr`, transferul SUA (DPF) și bannerul. Textele rămân draft pentru avocat.
 
 ## Verificare rapidă
 

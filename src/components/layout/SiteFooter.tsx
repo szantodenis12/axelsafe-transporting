@@ -1,6 +1,7 @@
 import { factL } from "@/content/facts";
 import Link from "next/link";
 import { ArrowUp, Mail, Phone } from "lucide-react";
+import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
 import { FooterYear } from "@/components/layout/FooterYear";
 import { AxelWordmark, Logo } from "@/components/ui/Logo";
 import { Ph } from "@/components/ui/Ph";
@@ -128,6 +129,9 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary["foote
                       </Link>
                     </li>
                   ))}
+                  <li>
+                    <CookieSettingsLink locale={locale} className={linkCls} />
+                  </li>
                 </ul>
               </nav>
             </div>
@@ -264,6 +268,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary["foote
               {i.label}
             </Link>
           ))}
+          <CookieSettingsLink locale={locale} className={mLinkCls} />
         </nav>
 
         <div className="mt-5 border-t border-line pt-5">

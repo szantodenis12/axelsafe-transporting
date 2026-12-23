@@ -12,6 +12,10 @@ import { getDictionary, hasLocale, localeLabels, locales, plannedLocales } from 
 import { href, anchors, type RouteKey } from "@/lib/routes";
 import { isPreview, siteUrl } from "@/lib/site";
 import { fact, listPlaceholders } from "@/content/companyData";
+import { Suspense } from "react";
+import { ConsentHead, GtmNoscript } from "@/components/consent/ConsentHead";
+import { CookieBanner } from "@/components/consent/CookieBanner";
+import { RouteTracker } from "@/components/consent/RouteTracker";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
 const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
@@ -48,7 +52,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} className={`${geist.variable} ${geistMono.variable}`}>
+      <head>
+        <ConsentHead />
+      </head>
       <body>
+        <GtmNoscript />
         <AmbientBackground />
         <SmoothScroll />
         <ParallaxController />
@@ -73,6 +81,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         />
         <main id="main">{children}</main>
         <SiteFooter locale={locale} t={t.footer} />
+        <CookieBanner locale={locale} />
+        <Suspense fallback={null}>
+          <RouteTracker language={locale} />
+        </Suspense>
         <WhatsAppButton label={t.common.whatsapp.label} message={t.common.whatsapp.message} raised={isPreview} />
         {isPreview && <PlaceholderBadge items={listPlaceholders()} />}
       </body>

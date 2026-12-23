@@ -78,6 +78,7 @@ export const privacyPolicy: LegalDoc = {
             ["Organizar y coordinar un porte confirmado", "Ejecución del contrato (art. 6.1.b)"],
             ["Llevar la contabilidad y cumplir las obligaciones fiscales", "Obligación legal (art. 6.1.c), conforme a la legislación rumana"],
             ["Saber desde qué páginas y campañas llegan las solicitudes", "Interés legítimo (art. 6.1.f)"],
+            ["Medir la eficacia de nuestros anuncios (Meta Pixel), solo si aceptas las cookies de marketing", "Tu consentimiento (art. 6.1.a) RGPD y art. 4, apartado 5, de la Ley rumana n.º 506/2004). Puedes retirarlo en cualquier momento desde \"Configuración de cookies\", en el pie de la web"],
             ["Proteger la web frente a abusos y envíos automatizados", "Interés legítimo (art. 6.1.f)"],
           ],
         },
@@ -98,6 +99,7 @@ export const privacyPolicy: LegalDoc = {
             "Con el transportista que hace el porte: solo los datos de contacto y los detalles necesarios para la carga y la entrega, después de que hayas confirmado el transporte.",
             "Con nuestros proveedores técnicos: la empresa que aloja la web, el proveedor de la base de datos donde se guardan las solicitudes y el servicio de correo con el que avisamos al equipo de una nueva solicitud. Solo actúan siguiendo nuestras instrucciones y en virtud de un contrato.",
             "Con el contable, el abogado o las autoridades públicas, cuando la ley nos obliga.",
+            "Con proveedores de herramientas de medición, solo si aceptas las cookies de marketing: Meta Platforms Ireland Ltd. (Meta Pixel), para medir la eficacia de los anuncios, y Google Ireland Ltd. (Google Tag Manager, el contenedor que activa las etiquetas solo según tu elección). Cada uno trata los datos conforme a su propia política de privacidad (https://www.facebook.com/privacy/policy/).",
           ],
         },
         {
@@ -113,7 +115,7 @@ export const privacyPolicy: LegalDoc = {
       blocks: [
         {
           type: "p",
-          text: "Algunos proveedores técnicos pueden tener servidores o personal fuera del Espacio Económico Europeo. En ese caso, la transferencia solo se hace sobre la base de una decisión de adecuación de la Comisión Europea (por ejemplo, el Marco de Privacidad de Datos UE-EE. UU.) o de las cláusulas contractuales tipo aprobadas por la Comisión. Puedes pedirnos una copia de las garantías aplicables.",
+          text: "Algunos proveedores técnicos pueden tener servidores o personal fuera del Espacio Económico Europeo. En ese caso, la transferencia solo se hace sobre la base de una decisión de adecuación de la Comisión Europea (por ejemplo, el Marco de Privacidad de Datos UE-EE. UU.) o de las cláusulas contractuales tipo aprobadas por la Comisión. Puedes pedirnos una copia de las garantías aplicables. Si aceptas las cookies de marketing, Meta Platforms Ireland Ltd. puede transferir a Estados Unidos los datos recogidos por Meta Pixel, sobre la base del Marco de Privacidad de Datos UE-EE. UU.",
         },
       ],
     },
@@ -192,7 +194,7 @@ export const cookiePolicy: LegalDoc = {
   key: "cookies",
   eyebrow: "LEGAL / COOKIES",
   title: "Política de cookies",
-  description: `Qué cookies usa la web de ${legalName} y por qué no te mostramos un banner de cookies.`,
+  description: `Qué cookies usa la web de ${legalName}, qué opciones te da el banner de cookies y cómo cambiar tu decisión en cualquier momento.`,
   status: `Última actualización: ${UPDATED}`,
   sections: [
     {
@@ -209,51 +211,44 @@ export const cookiePolicy: LegalDoc = {
       id: "cookies-we-use",
       title: "Qué cookies usa esta web",
       blocks: [
-        {
-          type: "p",
-          text: "En resumen: ninguna para los visitantes. Las páginas públicas de la web no guardan cookies ni usan el almacenamiento local de tu navegador. Por eso no te mostramos un banner de cookies.",
-        },
-        { type: "p", text: "No usamos cookies de analítica, de publicidad ni de redes sociales, y no te seguimos de una web a otra." },
+        { type: "p", text: "Las páginas públicas de la web arrancan con todas las cookies opcionales desactivadas. En tu primera visita mostramos un banner, y las cookies de analítica y de marketing solo se activan si las aceptas. Las cookies estrictamente necesarias no requieren consentimiento." },
         {
           type: "table",
           rows: [
-            [
-              "axel_admin_session (solo para el equipo)",
-              "Solo se guarda cuando una persona de AXEL SAFE TRANSPORTING entra en la zona interna de administración. Mantiene la sesión abierta un máximo de 12 horas y se borra al cerrar sesión. Es estrictamente necesaria, por lo que no requiere consentimiento (art. 4, apartado 5, de la Ley rumana n.º 506/2004). Los visitantes de la web no la reciben.",
-            ],
+            ["axel_consent (almacenamiento local, necesaria)", "Recuerda tu elección sobre las cookies (categorías aceptadas, versión y fecha). Permanece en tu navegador 6 meses y después te volvemos a preguntar. Es estrictamente necesaria y no contiene datos personales."],
+            ["axel_admin_session (solo para el equipo)", "Solo se guarda cuando una persona de AXEL SAFE TRANSPORTING entra en la zona interna de administración. Mantiene la sesión abierta un máximo de 12 horas y se borra al cerrar sesión. Es estrictamente necesaria, por lo que no requiere consentimiento (art. 4, apartado 5, de la Ley rumana n.º 506/2004). Los visitantes de la web no la reciben."],
+            ["_fbp (Meta Pixel, marketing)", "Cookie propia que instala Meta Pixel en esta web, solo si aceptas las cookies de marketing. Identifica el navegador para que podamos medir los anuncios. Duración: 90 días. Proveedor: Meta Platforms Ireland Ltd."],
+            ["fr (Meta, marketing)", "La instala Meta en el dominio facebook.com, solo si aceptas las cookies de marketing y Meta Pixel está activo. Se usa para medir y mostrar anuncios. Duración: 90 días. Proveedor: Meta Platforms Ireland Ltd."],
+            ["Google Tag Manager", "Es el contenedor que carga las etiquetas (por ejemplo Meta Pixel) solo según tu elección. Google Tag Manager en sí no instala cookies. Proveedor: Google Ireland Ltd."],
             ["Protección de los formularios", "Se hace en el servidor, sin cookies en tu navegador."],
             ["Fuentes tipográficas", "Las cargamos desde nuestro propio servidor, no desde Google, así que abrir la página no envía datos a Google Fonts."],
             ["Botón de WhatsApp", "Es solo un enlace. WhatsApp puede instalar cookies solo después de que hagas clic y llegues a su web o a su aplicación, conforme a las normas de WhatsApp."],
           ],
         },
+        { type: "p", text: "Aparte de lo anterior, no usamos cookies de redes sociales para elaborar perfiles. Las cookies de analítica se ofrecen como opción en el banner, pero ahora mismo no hay ninguna herramienta de analítica activa." },
       ],
     },
     {
-      id: "analytics",
-      title: "Si añadimos cookies opcionales",
+      id: "consent",
+      title: "El banner de cookies y tu elección",
       blocks: [
-        {
-          type: "p",
-          text: "En el futuro podríamos usar herramientas de analítica o de publicidad, por ejemplo para ver qué campañas traen solicitudes. Antes de activarlas:",
-        },
+        { type: "p", text: "En tu primera visita ves un banner con tres opciones: \"Aceptar todas\", \"Rechazar\" y \"Configuración\". \"Aceptar todas\" y \"Rechazar\" tienen el mismo peso, y en \"Configuración\" puedes elegir por separado las categorías Analíticas y Marketing. La categoría Necesarias está siempre activa." },
         {
           type: "list",
           items: [
-            "te pediremos el consentimiento mediante un banner, y las cookies opcionales solo se activarán si aceptas;",
-            "podrás rechazarlas con la misma facilidad con la que las aceptas y retirar el consentimiento en cualquier momento;",
-            "actualizaremos esta página con la lista exacta de cookies, su función y cuánto tiempo permanecen en el navegador.",
+            "Hasta que elijas, no se instala ninguna cookie de analítica ni de marketing y las etiquetas de medición (incluido Meta Pixel) no se ejecutan.",
+            "Tu elección se guarda 6 meses en tu navegador; pasado ese plazo, o si cambiamos la lista de cookies, te volvemos a preguntar.",
+            "Puedes cambiar o retirar tu elección en cualquier momento desde el enlace \"Configuración de cookies\" del pie de cada página. Retirar el consentimiento es tan fácil como darlo.",
           ],
         },
+        { type: "p", text: "Si aceptas las cookies de marketing, Meta Pixel (Meta Platforms Ireland Ltd.) mide las visitas a la web y el envío de un formulario, para que podamos evaluar la eficacia de los anuncios. No enviamos a Meta tu nombre, correo ni teléfono de los formularios. Detalles del tratamiento de Meta: https://www.facebook.com/privacy/policy/. Los datos pueden transferirse a EE. UU. sobre la base del Marco de Privacidad de Datos UE-EE. UU." },
       ],
     },
     {
       id: "managing",
       title: "Cómo controlar las cookies",
       blocks: [
-        {
-          type: "p",
-          text: "Puedes ver, bloquear o borrar las cookies desde la configuración del navegador. Chrome, Firefox, Safari y Edge tienen páginas de ayuda que explican exactamente cómo. En esta web, bloquear las cookies no cambia nada para ti, porque las páginas públicas no las usan.",
-        },
+        { type: "p", text: "Además de \"Configuración de cookies\" en el pie, puedes ver, bloquear o borrar las cookies desde la configuración del navegador. Chrome, Firefox, Safari y Edge tienen páginas de ayuda que explican exactamente cómo. Si bloqueas el almacenamiento necesario, la web seguirá funcionando, pero el banner te preguntará de nuevo en cada visita." },
       ],
     },
     {
