@@ -17,7 +17,7 @@ All vehicles are unbranded (no logos, no lettering, blank plates). No asset impl
 | `interchange-night.jpg` | 2560×1440 | 0.58 MB | Higgsfield GPT Image 2.5 | Services hero |
 | `trailer-detail.jpg` | 2560×1440 | 0.56 MB | Higgsfield GPT Image 2.5 | For Carriers hero |
 | `earth-curvature.jpg` | 2560×1440 | 0.15 MB | Higgsfield GPT Image 2.5 | Final CTA background (all pages) |
-| `og-default.jpg` | 1200×630 | 0.13 MB | Crop of `earth-hero` | Open Graph / social share default |
+| `og-axel.jpg` | 1200×630 | 0.13 MB | Crop of `earth-hero` | Open Graph / social share default |
 
 Responsive variants (AVIF/WebP, 640–2560 px) are produced on demand by `next/image`. Only the hero image is `priority`; everything else lazy-loads. The hero video loads after hydration, never on `prefers-reduced-motion` or Save-Data.
 

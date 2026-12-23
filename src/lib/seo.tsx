@@ -9,7 +9,7 @@ export function pageMetadata(
   locale: Locale,
   key: RouteKey,
   meta: { title: string; description: string },
-  image = "/media/og-default.jpg",
+  image = "/media/og-axel.jpg",
 ): Metadata {
   return metadataForPaths(locale, Object.fromEntries(locales.map((l) => [l, href(l, key)])) as Record<Locale, string>, meta, image);
 }
@@ -22,7 +22,7 @@ export function metadataForPaths(
   locale: Locale,
   paths: Record<Locale, string>,
   meta: { title: string; description: string },
-  image = "/media/og-default.jpg",
+  image = "/media/og-axel.jpg",
   type: "website" | "article" = "website",
 ): Metadata {
   const path = paths[locale];
@@ -139,7 +139,7 @@ export function articleJsonLd(a: { title: string; description: string; path: str
     dateModified: a.published,
     mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}${a.path}` },
     url: `${siteUrl}${a.path}`,
-    image: `${siteUrl}/media/og-default.jpg`,
+    image: `${siteUrl}/media/og-axel.jpg`,
     author: org,
     publisher: org,
   };
