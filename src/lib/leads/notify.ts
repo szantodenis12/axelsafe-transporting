@@ -1,13 +1,15 @@
 /**
- * Optional e-mail notification for new website leads via the Resend REST API (plain fetch, no SDK).
- * Active only when RESEND_API_KEY and LEADS_NOTIFY_TO are set. Never throws: a failed
- * e-mail must not fail the lead write. Written in Romanian for the dispatch team.
+ * E-mail for new website leads via the Resend REST API (plain fetch, no SDK).
+ * Active only when RESEND_API_KEY and LEADS_NOTIFY_TO are set.
+ *  - notifyNewLead: after a DB write; never throws (a failed e-mail must not fail the lead write).
+ *  - sendLeadEmail: returns whether Resend accepted the mail; used by the email-only fallback
+ *    (no lead store yet), where the e-mail IS the delivery. Written in Romanian for the dispatch team.
  */
 import { companyData } from "@/content/companyData";
 import { siteUrl } from "@/lib/site";
 import { CALLBACK_TIME_LABEL, CHANNEL_LABEL, TYPE_LABEL } from "./labels";
-import { leadSummary, vehicleLabels } from "./summary";
-import { leadTitle, type Lead } from "./types";
+import { leadSummary, vehicleLabels, type SummaryLead } from "./summary";
+import { leadTitle, type Lead, type NewLead } from "./types";
 
 if (typeof window !== "undefined") {
   throw new Error("leads/notify must never be bundled for the browser");
@@ -17,16 +19,43 @@ export function isNotifyConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.LEADS_NOTIFY_TO);
 }
 
-function typeLine(lead: Lead) {
+/** What the e-mail needs. A stored `Lead` satisfies it as-is; a `NewLead` goes through `mailLeadFromNew`. */
+export type MailLead = Pick<
+  NewLead,
+  "requestId" | "companyName" | "contactPerson" | "email" | "phone" | "vatNumber" | "sourceChannel" | "source" | "utm"
+> &
+  SummaryLead;
+
+/** NewLead.details is not correlated with `type`, so narrow it explicitly (no casts). */
+export function mailLeadFromNew(n: NewLead): MailLead {
+  const common = {
+    requestId: n.requestId,
+    companyName: n.companyName,
+    contactPerson: n.contactPerson,
+    email: n.email,
+    phone: n.phone,
+    vatNumber: n.vatNumber,
+    sourceChannel: n.sourceChannel,
+    source: n.source,
+    utm: n.utm,
+  };
+  const d = n.details;
+  if (n.type === "quote" && "pickupLocation" in d) return { ...common, type: "quote", details: d };
+  if (n.type === "callback" && "preferredTime" in d) return { ...common, type: "callback", details: d };
+  if (n.type === "carrier" && "vehicleTypes" in d) return { ...common, type: "carrier", details: d };
+  throw new Error(`lead type/details mismatch (${n.type})`);
+}
+
+function typeLine(lead: MailLead) {
   if (lead.type === "quote" && lead.details.mode === "quick") return "Cerere rapidă de ofertă";
   return TYPE_LABEL[lead.type];
 }
 
 /** Summary without the "cerere rapidă" suffix (the type line already says it). */
-const shortSummary = (lead: Lead) =>
+const shortSummary = (lead: MailLead) =>
   lead.type === "quote" ? `${lead.details.pickupLocation} → ${lead.details.deliveryLocation}` : leadSummary(lead);
 
-function detailLines(lead: Lead): [string, string | undefined][] {
+function detailLines(lead: MailLead): [string, string | undefined][] {
   if (lead.type === "quote") {
     const d = lead.details;
     return [
@@ -54,10 +83,10 @@ function detailLines(lead: Lead): [string, string | undefined][] {
   ];
 }
 
-function renderText(lead: Lead, adminUrl: string) {
+function renderText(lead: MailLead, crmLine: string) {
   const lines: string[] = [
     `${typeLine(lead)}: ${shortSummary(lead)}`,
-    `Deschide în CRM: ${adminUrl}`,
+    crmLine,
     "",
     `Firmă:     ${lead.companyName ?? "necompletat"}`,
     `Persoană:  ${lead.contactPerson}`,
@@ -77,19 +106,24 @@ function renderText(lead: Lead, adminUrl: string) {
   return lines.join("\n");
 }
 
-export async function notifyNewLead(lead: Lead): Promise<void> {
+const NOT_SAVED_LINE = "Cererea NU este salvată în CRM (baza de date nu e conectată încă). Păstrați acest e-mail.";
+
+/**
+ * Sends the lead e-mail; resolves true only if Resend accepted it. Never throws.
+ * `adminUrl` = link to the CRM record; omit it in email-only mode (no record exists).
+ */
+export async function sendLeadEmail(lead: MailLead, opts: { adminUrl?: string } = {}): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.LEADS_NOTIFY_TO;
-  if (!apiKey || !to) return;
+  if (!apiKey || !to) return false;
 
   const from = process.env.LEADS_NOTIFY_FROM?.trim() || `AXEL SAFE Website <no-reply@${companyData.domain.value}>`;
-  const base = siteUrl;
-  const adminUrl = `${base}/admin/leads/${lead.id}`;
   const subject = `[Site] ${typeLine(lead)}: ${leadTitle(lead)} · ${shortSummary(lead)}`.slice(0, 200);
+  const crmLine = opts.adminUrl ? `Deschide în CRM: ${opts.adminUrl}` : NOT_SAVED_LINE;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -98,17 +132,25 @@ export async function notifyNewLead(lead: Lead): Promise<void> {
         to: to.split(",").map((s) => s.trim()).filter(Boolean),
         ...(lead.email ? { reply_to: lead.email } : {}),
         subject,
-        text: renderText(lead, adminUrl),
+        text: renderText(lead, crmLine),
         headers: { "X-Entity-Ref-ID": lead.requestId },
       }),
       signal: controller.signal,
     });
-    clearTimeout(timer);
     if (!res.ok) {
       // Log status only: the body may echo PII.
       console.error(`[leads] notify failed: Resend responded ${res.status} (request ${lead.requestId})`);
     }
+    return res.ok;
   } catch (err) {
     console.error(`[leads] notify failed (request ${lead.requestId}):`, err instanceof Error ? err.message : "unknown error");
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+/** Notification after a successful DB write (used in `after()`). Never throws. */
+export async function notifyNewLead(lead: Lead): Promise<void> {
+  await sendLeadEmail(lead, { adminUrl: `${siteUrl}/admin/leads/${lead.id}` });
 }

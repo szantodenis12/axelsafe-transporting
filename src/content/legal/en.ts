@@ -113,6 +113,7 @@ export const privacyPolicy: LegalDoc = {
           items: [
             "To the carrier performing the shipment: only the contact details and the information needed for loading and delivery, after you have confirmed the transport.",
             "To our technical providers: the company that hosts the website, the provider of the database where requests are saved and the email service that notifies the team of a new request. They act only on our instructions, under a contract.",
+            "Resend, Inc. (USA), the email delivery service that sends the requests submitted through our forms to our office. Data is transferred to the United States on the basis of standard contractual clauses.",
             "To our accountant, lawyer or public authorities, where the law requires it.",
             "To measurement tool providers, only if you accept marketing cookies: Meta Platforms Ireland Ltd. (Meta Pixel), to measure how well our ads work, and Google Ireland Ltd. (Google Tag Manager, the container that switches tags on only according to your choice). Each processes data under its own privacy policy (https://www.facebook.com/privacy/policy/).",
           ],

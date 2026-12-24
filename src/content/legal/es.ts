@@ -98,6 +98,7 @@ export const privacyPolicy: LegalDoc = {
           items: [
             "Con el transportista que hace el porte: solo los datos de contacto y los detalles necesarios para la carga y la entrega, después de que hayas confirmado el transporte.",
             "Con nuestros proveedores técnicos: la empresa que aloja la web, el proveedor de la base de datos donde se guardan las solicitudes y el servicio de correo con el que avisamos al equipo de una nueva solicitud. Solo actúan siguiendo nuestras instrucciones y en virtud de un contrato.",
+            "Resend, Inc. (EE. UU.), el servicio de envío de correo que hace llegar a nuestra oficina las solicitudes enviadas a través de los formularios. Los datos se transfieren a Estados Unidos sobre la base de las cláusulas contractuales tipo.",
             "Con el contable, el abogado o las autoridades públicas, cuando la ley nos obliga.",
             "Con proveedores de herramientas de medición, solo si aceptas las cookies de marketing: Meta Platforms Ireland Ltd. (Meta Pixel), para medir la eficacia de los anuncios, y Google Ireland Ltd. (Google Tag Manager, el contenedor que activa las etiquetas solo según tu elección). Cada uno trata los datos conforme a su propia política de privacidad (https://www.facebook.com/privacy/policy/).",
           ],

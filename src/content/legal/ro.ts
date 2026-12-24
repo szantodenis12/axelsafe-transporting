@@ -98,6 +98,7 @@ export const privacyPolicy: LegalDoc = {
           items: [
             "Transportatorului care face cursa: doar datele de contact și detaliile necesare pentru încărcare și livrare, după ce ai confirmat transportul.",
             "Furnizorilor noștri tehnici: firma care găzduiește site-ul, furnizorul bazei de date în care se salvează cererile și serviciul de e-mail prin care echipa e anunțată de o cerere nouă. Ei lucrează doar după instrucțiunile noastre, pe bază de contract.",
+            "Resend, Inc. (SUA), serviciul de livrare a e-mailurilor care trimite către biroul nostru cererile completate în formulare. Datele sunt transferate în Statele Unite pe baza clauzelor contractuale standard.",
             "Contabilului, avocatului sau autorităților publice, atunci când legea ne obligă.",
             "Furnizorilor de instrumente de măsurare, doar dacă accepți cookie-urile de marketing: Meta Platforms Ireland Ltd. (Meta Pixel), pentru măsurarea eficienței reclamelor, și Google Ireland Ltd. (Google Tag Manager, containerul care pornește etichetele numai în funcție de alegerea ta). Fiecare își prelucrează datele conform propriei politici de confidențialitate (https://www.facebook.com/privacy/policy/).",
           ],

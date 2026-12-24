@@ -65,6 +65,11 @@ Confirmate deja (nu le modificați): denumire, J, CUI, sediu, CAEN, office@ + 07
 - **Meta Pixel 1730408638432797** trăiește în container: import `docs/gtm/axelsafe-gtm-container.json`, instrucțiuni și teste în `docs/gtm/README.md` (pentru Roland). CAPI și verificarea domeniului = tichet separat.
 - Politica de confidențialitate și cea de cookie-uri (EN/RO/ES) descriu Meta Pixel, Google Tag Manager, cookie-urile `_fbp`/`fr`, transferul SUA (DPF) și bannerul. Textele rămân draft pentru avocat.
 
+## Formulare în modul doar-e-mail (24.12.2026)
+
+Cât timp nu există bază de date (`ADMIN_DEMO=1`), `/api/enquiries` trimite cererea direct pe e-mail prin Resend (cod în `src/lib/leads/notify.ts` + `src/app/api/enquiries/route.ts`). Pe Vercel Production setați `RESEND_API_KEY`, `LEADS_NOTIFY_TO=office@axelsafe-transporting.com` (opțional `LEADS_NOTIFY_FROM`) și redeploy. E-mailul NU conține link CRM și spune că cererea nu e salvată; vizitatorul vede succes doar dacă Resend a acceptat mesajul. Fără variabile rămâne 503 (formularul afișează e-mail + telefon). Când conectăm Supabase, se trece automat pe calea normală (salvare + notificare).
+**Resend**: contul se creează separat pentru AXEL SAFE; domeniul `axelsafe-transporting.com` trebuie verificat în Resend (înregistrările DNS SPF și DKIM la registrar), altfel expeditorul `no-reply@axelsafe-transporting.com` e respins. Politica de confidențialitate (EN/RO/ES) îl listează acum pe Resend, Inc. (SUA, clauze contractuale standard).
+
 ## Verificare rapidă
 
 ```bash

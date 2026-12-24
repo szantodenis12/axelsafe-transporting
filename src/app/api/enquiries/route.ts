@@ -10,14 +10,18 @@
  *   400 { error: "bad_request" }          not JSON / no type
  *   422 { error: "validation", fields }   zod field codes
  *   429 { error: "rate_limited" }
- *   503 { error: "not_configured" }       no lead store driver
- *   500 { error: "server_error" }
+ *   503 { error: "not_configured" }       no lead store AND no e-mail configured
+ *   500 { error: "server_error" }         also: e-mail-only mode and Resend did not accept the mail
+ *
+ * E-mail-only fallback: while no lead store exists (ADMIN_DEMO / no database), and RESEND_API_KEY +
+ * LEADS_NOTIFY_TO are set, the enquiry is e-mailed straight to the office (awaited, so success is only
+ * reported once Resend accepted it). Once a database is connected the normal path takes over.
  */
 import { after, type NextRequest } from "next/server";
 import { enquiryMetaSchema, fieldErrorsOf, formNameFor, formSchemaFor, isLeadType } from "@/lib/leads/schema";
 import { requireLeadRepository } from "@/lib/leads/repository";
 import { clientIpFrom, hashIp, rateLimit } from "@/lib/leads/request-meta";
-import { notifyNewLead } from "@/lib/leads/notify";
+import { isNotifyConfigured, mailLeadFromNew, notifyNewLead, sendLeadEmail } from "@/lib/leads/notify";
 import { leadFromWebForm, LeadsNotConfiguredError } from "@/lib/leads/types";
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -68,8 +72,18 @@ export async function POST(request: NextRequest) {
     return json({ ok: true, requestId: lead.requestId }, 201);
   } catch (err) {
     if (err instanceof LeadsNotConfiguredError) {
-      console.warn(`[leads] enquiry rejected, store not configured (${form})`);
-      return json({ error: "not_configured" }, 503);
+      if (!isNotifyConfigured()) {
+        console.warn(`[leads] enquiry rejected, no store and no e-mail configured (${form})`);
+        return json({ error: "not_configured" }, 503);
+      }
+      // E-mail-only mode: the e-mail is the only copy, so never claim success unless Resend accepted it.
+      const sent = await sendLeadEmail(mailLeadFromNew(input));
+      if (!sent) {
+        console.error(`[leads] e-mail-only delivery failed (${form}, request ${input.requestId})`);
+        return json({ error: "server_error" }, 500);
+      }
+      console.warn(`[leads] enquiry delivered by e-mail only, store not configured (${form}, request ${input.requestId})`);
+      return json({ ok: true, requestId: input.requestId }, 201);
     }
     console.error(`[leads] create failed (${form}, request ${input.requestId}):`, err instanceof Error ? err.message : err);
     return json({ error: "server_error" }, 500);
