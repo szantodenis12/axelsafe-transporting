@@ -64,6 +64,8 @@ Confirmate deja (nu le modificați): denumire, J, CUI, sediu, CAEN, office@ + 07
 - **Lead**: formularele împing `lead_submit` `{form, event_id = requestId}` după salvare, fără date personale (neschimbat).
 - **Meta Pixel 1730408638432797** trăiește în container: import `docs/gtm/axelsafe-gtm-container.json`, instrucțiuni și teste în `docs/gtm/README.md` (pentru Roland). CAPI și verificarea domeniului = tichet separat.
 - Politica de confidențialitate și cea de cookie-uri (EN/RO/ES) descriu Meta Pixel, Google Tag Manager, cookie-urile `_fbp`/`fr`, transferul SUA (DPF) și bannerul. Textele rămân draft pentru avocat.
+- **Actualizare 24.12.2026**: containerul **GTM-M486S3SW** e publicat de Roland (v4); nu folosiți GTM-T7FBLQMS. GA4 `G-HSDY628P39` și Meta Pixel sunt în GTM, nu în cod. `docs/gtm/axelsafe-gtm-container.json` e versiunea finală (`allowDuplicatePageViews`/`autoConfig` false, evenimente GA4, Conversion Linker).
+- `CONSENT_VERSION` este acum **2**; politicile și bannerul descriu și GA4 (`_ga`, `_ga_HSDY628P39`) și Google Ads (`_gcl_au`).
 
 ## Formulare în modul doar-e-mail (24.12.2026)
 

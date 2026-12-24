@@ -1,5 +1,5 @@
 /**
- * LEGAL PAGES — approved by AXEL SAFE TRANSPORTING, revision 23.12.2026.
+ * LEGAL PAGES — approved by AXEL SAFE TRANSPORTING, revision 24.12.2026.
  * Privacy and cookie policies translated from the RO source (legal/ro.ts, 13.11.2026).
  * Verified identifiers come from companyData; nothing here asserts facts that are not in that file.
  */
@@ -25,7 +25,7 @@ export type LegalDoc = {
 const office = fact("registeredOffice");
 const legalName = fact("legalName");
 const addressLine = `${office.street}, ${office.postalCode} ${office.city}, ${office.county}, ${office.country}`;
-const UPDATED = "23 December 2026";
+const UPDATED = "24 December 2026";
 
 const controllerTable = [
   ["Controller", legalName],
@@ -93,6 +93,7 @@ export const privacyPolicy: LegalDoc = {
             ["To organise and coordinate a confirmed shipment", "Performance of the contract (Art. 6(1)(b))"],
             ["To keep accounting and tax records", "Legal obligation (Art. 6(1)(c)), under Romanian law"],
             ["To see which pages and campaigns requests come from", "Legitimate interest (Art. 6(1)(f))"],
+            ["To understand how the site is used (Google Analytics 4), only if you accept analytics cookies", "Your consent, which you can withdraw at any time from the cookie settings link in the footer."],
             ["To measure how well our ads work (Meta Pixel), only if you accept marketing cookies", "Your consent (Art. 6(1)(a) GDPR and Art. 4(5) of Romanian Law no. 506/2004). You can withdraw it at any time from \"Cookie settings\" in the website footer"],
             ["To protect the website from abuse and automated submissions", "Legitimate interest (Art. 6(1)(f))"],
           ],
@@ -116,6 +117,7 @@ export const privacyPolicy: LegalDoc = {
             "Resend, Inc. (USA), the email delivery service that sends the requests submitted through our forms to our office. Data is transferred to the United States on the basis of standard contractual clauses.",
             "To our accountant, lawyer or public authorities, where the law requires it.",
             "To measurement tool providers, only if you accept marketing cookies: Meta Platforms Ireland Ltd. (Meta Pixel), to measure how well our ads work, and Google Ireland Ltd. (Google Tag Manager, the container that switches tags on only according to your choice). Each processes data under its own privacy policy (https://www.facebook.com/privacy/policy/).",
+            "Google Ireland Ltd. (Google Analytics 4, only with analytics consent; Google Ads, only with marketing consent). Google may transfer data to the United States under the EU-US Data Privacy Framework. Details: https://policies.google.com/privacy",
           ],
         },
         {
@@ -235,13 +237,16 @@ export const cookiePolicy: LegalDoc = {
             ["axel_admin_session (team only)", "Saved only when an AXEL SAFE TRANSPORTING team member logs in to the internal admin area. It keeps the session open for 12 hours at most and is deleted on logout. It is strictly necessary, so it does not require consent (Art. 4(5) of Romanian Law no. 506/2004). Website visitors do not receive it."],
             ["_fbp (Meta Pixel, marketing)", "First-party cookie set by Meta Pixel on this website, only if you accept marketing cookies. It identifies the browser so we can measure ads. Duration: 90 days. Provider: Meta Platforms Ireland Ltd."],
             ["fr (Meta, marketing)", "Set by Meta on the facebook.com domain, only if you accept marketing cookies and Meta Pixel is active. Used to measure and deliver ads. Duration: 90 days. Provider: Meta Platforms Ireland Ltd."],
+            ["_ga (Google Analytics, analytics)", "First-party cookie, set only if you accept analytics cookies. It tells one visitor from another, so we can see how many people use the site and which pages they read. Duration: 2 years. Provider: Google Ireland Ltd."],
+            ["_ga_HSDY628P39 (Google Analytics, analytics)", "First-party cookie, set only if you accept analytics cookies. It keeps the state of the current visit. Duration: 2 years. Provider: Google Ireland Ltd."],
+            ["_gcl_au (Google Ads, marketing)", "First-party cookie, set only if you accept marketing cookies. It shows us whether a request came from a Google ad. Duration: 90 days. Provider: Google Ireland Ltd."],
             ["Google Tag Manager", "The container that loads tags (for example Meta Pixel) only according to your choice. Google Tag Manager itself does not set cookies. Provider: Google Ireland Ltd."],
             ["Form protection", "Handled on the server, with no cookies in your browser."],
             ["Fonts", "Loaded from our own server, not from Google, so opening a page does not send any data to Google Fonts."],
             ["WhatsApp button", "It is only a link. WhatsApp may set cookies only after you click and reach its website or app, under WhatsApp's own rules."],
           ],
         },
-        { type: "p", text: "Apart from the above we do not use social media cookies for profiling. Analytics cookies are offered as an option in the banner, but no analytics tool is active at the moment." },
+        { type: "p", text: "Apart from the above we do not use social media cookies for profiling. For analytics we use Google Analytics 4, which starts only if you accept analytics cookies. Visit data is kept for 14 months." },
       ],
     },
     {
@@ -257,7 +262,7 @@ export const cookiePolicy: LegalDoc = {
             "You can change or withdraw your choice at any time from the \"Cookie settings\" link in the footer of every page. Withdrawing is as easy as consenting.",
           ],
         },
-        { type: "p", text: "If you accept marketing cookies, Meta Pixel (Meta Platforms Ireland Ltd.) measures visits to the website and the sending of a form, so we can assess how well our ads work. We do not send your name, email or phone number from the forms to Meta. Details of Meta's processing: https://www.facebook.com/privacy/policy/. Data may be transferred to the US under the EU-US Data Privacy Framework." },
+        { type: "p", text: "If you accept marketing cookies, Meta Pixel (Meta Platforms Ireland Ltd.) measures visits to the site, form submissions and clicks on phone, e-mail or WhatsApp, so we can assess how well our ads work. We do not send your name, email or phone number from the forms to Meta. Details of Meta's processing: https://www.facebook.com/privacy/policy/. Data may be transferred to the US under the EU-US Data Privacy Framework." },
       ],
     },
     {

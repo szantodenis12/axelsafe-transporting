@@ -2,6 +2,12 @@
 
 Pixel / dataset: **1730408638432797** („Axel Safe Transporting Pixel”). Nu folosim vechiul „Philatopo Pixel”.
 
+## Stare actuală (24.12.2026)
+- Containerul **GTM-M486S3SW** este publicat de Roland (versiunea 4). **Nu folosi GTM-T7FBLQMS.** `NEXT_PUBLIC_GTM_ID` = `GTM-M486S3SW`.
+- GA4 **G-HSDY628P39** și Meta Pixel **1730408638432797** trăiesc în GTM, nu în cod.
+- `axelsafe-gtm-container.json` este containerul final: față de varianta inițială adaugă `allowDuplicatePageViews` / `autoConfig` false, evenimentele GA4 și Conversion Linker. Pașii de import de mai jos sunt istorici.
+- `CONSENT_VERSION` = 2 (vizitatorii sunt întrebați din nou, bannerul menționează acum GA4 și Google Ads).
+
 ## Ce face site-ul (deja în cod)
 - Consent Mode v2 pornește cu **tot „denied”** (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`; `functionality_storage` și `security_storage` = granted; `wait_for_update` 500 ms), înainte de GTM.
 - Bannerul de cookie-uri (EN/RO/ES) apare la prima vizită. Alegerea e salvată 6 luni în `localStorage` (`axel_consent`). Linkul „Setări cookie-uri” din subsol îl redeschide.
@@ -40,4 +46,4 @@ Pixel / dataset: **1730408638432797** („Axel Safe Transporting Pixel”). Nu f
 
 ## Nu intră aici
 - **Conversions API (CAPI)** și **verificarea domeniului** în Meta Business sunt tichet separat. Pentru deduplicare viitoare, `event_id` din Lead = `requestId`-ul lead-ului, deci serverul va putea trimite același `event_id`.
-- GA4 se adaugă ulterior tot în container (are nevoie de consent `analytics_storage`; CSP-ul nu e restricționat acum).
+- GA4 este deja în container (consent `analytics_storage`; CSP-ul nu e restricționat acum).

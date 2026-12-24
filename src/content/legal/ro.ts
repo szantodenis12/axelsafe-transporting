@@ -1,5 +1,5 @@
 /**
- * PAGINI LEGALE (RO): versiune aprobată de AXEL SAFE TRANSPORTING, revizia 23.12.2026.
+ * PAGINI LEGALE (RO): versiune aprobată de AXEL SAFE TRANSPORTING, revizia 24.12.2026.
  * Identificatorii verificați vin din companyData; nimic de aici nu afirmă fapte care nu sunt în acel fișier.
  * Section `id`s are identical to en.ts.
  */
@@ -10,7 +10,7 @@ import type { LegalDoc } from "./en";
 const office = factL("registeredOffice", "ro");
 const legalName = fact("legalName");
 const addressLine = `${office.street}, ${office.postalCode} ${office.city}, ${office.county}, ${office.country}`;
-const UPDATED = "23.12.2026";
+const UPDATED = "24.12.2026";
 
 const controllerTable = [
   ["Operator de date", legalName],
@@ -78,6 +78,7 @@ export const privacyPolicy: LegalDoc = {
             ["Să organizăm și să coordonăm o cursă confirmată", "Executarea contractului (art. 6 alin. (1) lit. b))"],
             ["Să ținem evidența contabilă și fiscală", "Obligație legală (art. 6 alin. (1) lit. c)), conform legislației din România"],
             ["Să vedem din ce pagini și campanii vin cererile", "Interes legitim (art. 6 alin. (1) lit. f))"],
+            ["Să înțelegem cum este folosit site-ul (Google Analytics 4), doar dacă accepți cookie-urile de analiză", "Consimțământul tău, pe care îl poți retrage oricând din „Setări cookie-uri”."],
             ["Să măsurăm eficiența reclamelor noastre (Meta Pixel), doar dacă accepți cookie-urile de marketing", "Consimțământul tău (art. 6 alin. (1) lit. a) GDPR și art. 4 alin. (5) din Legea nr. 506/2004). Îl poți retrage oricând din „Setări cookie-uri”, din subsolul site-ului"],
             ["Să protejăm site-ul de abuzuri și de trimiteri automate", "Interes legitim (art. 6 alin. (1) lit. f))"],
           ],
@@ -101,6 +102,7 @@ export const privacyPolicy: LegalDoc = {
             "Resend, Inc. (SUA), serviciul de livrare a e-mailurilor care trimite către biroul nostru cererile completate în formulare. Datele sunt transferate în Statele Unite pe baza clauzelor contractuale standard.",
             "Contabilului, avocatului sau autorităților publice, atunci când legea ne obligă.",
             "Furnizorilor de instrumente de măsurare, doar dacă accepți cookie-urile de marketing: Meta Platforms Ireland Ltd. (Meta Pixel), pentru măsurarea eficienței reclamelor, și Google Ireland Ltd. (Google Tag Manager, containerul care pornește etichetele numai în funcție de alegerea ta). Fiecare își prelucrează datele conform propriei politici de confidențialitate (https://www.facebook.com/privacy/policy/).",
+            "Google Ireland Ltd. (Google Analytics 4, doar cu acordul pentru analiză; Google Ads, doar cu acordul pentru marketing). Google poate transfera date către Statele Unite, pe baza EU-US Data Privacy Framework. Detalii: https://policies.google.com/privacy",
           ],
         },
         {
@@ -220,13 +222,16 @@ export const cookiePolicy: LegalDoc = {
             ["axel_admin_session (doar pentru echipă)", "Se salvează numai când un coleg AXEL SAFE TRANSPORTING intră în zona internă de administrare. Ține sesiunea deschisă cel mult 12 ore și se șterge la ieșirea din cont. Este strict necesar, deci nu cere acord (art. 4 alin. (5) din Legea nr. 506/2004). Vizitatorii site-ului nu îl primesc."],
             ["_fbp (Meta Pixel, marketing)", "Cookie propriu setat de Meta Pixel pe acest site, doar dacă accepți cookie-urile de marketing. Identifică browserul ca să măsurăm reclamele. Durată: 90 de zile. Furnizor: Meta Platforms Ireland Ltd."],
             ["fr (Meta, marketing)", "Setat de Meta pe domeniul facebook.com, doar dacă accepți cookie-urile de marketing și Meta Pixel este activ. Folosit pentru măsurarea și livrarea reclamelor. Durată: 90 de zile. Furnizor: Meta Platforms Ireland Ltd."],
+            ["_ga (Google Analytics, analiză)", "Cookie propriu, setat doar dacă accepți cookie-urile de analiză. Deosebește un vizitator de altul, ca să vedem câte persoane folosesc site-ul și ce pagini citesc. Durată: 2 ani. Furnizor: Google Ireland Ltd."],
+            ["_ga_HSDY628P39 (Google Analytics, analiză)", "Cookie propriu, setat doar dacă accepți cookie-urile de analiză. Păstrează starea vizitei curente. Durată: 2 ani. Furnizor: Google Ireland Ltd."],
+            ["_gcl_au (Google Ads, marketing)", "Cookie propriu, setat doar dacă accepți cookie-urile de marketing. Ne arată dacă o cerere a venit dintr-o reclamă Google. Durată: 90 de zile. Furnizor: Google Ireland Ltd."],
             ["Google Tag Manager", "Este containerul care încarcă etichetele (de exemplu Meta Pixel) numai în funcție de alegerea ta. Google Tag Manager în sine nu setează cookie-uri. Furnizor: Google Ireland Ltd."],
             ["Protecția formularelor", "Se face pe server, fără cookie-uri în browserul tău."],
             ["Fonturi", "Le încărcăm de pe serverul nostru, nu de la Google, așa că deschiderea paginii nu trimite date către Google Fonts."],
             ["Butonul WhatsApp", "E doar un link. WhatsApp poate seta cookie-uri abia după ce dai click și ajungi pe site-ul sau în aplicația lor, conform regulilor WhatsApp."],
           ],
         },
-        { type: "p", text: "Nu folosim cookie-uri de rețele sociale pentru profilare în afara celor de mai sus. Cookie-urile de analiză sunt prevăzute ca opțiune în banner, dar în prezent nu este activ niciun instrument de analiză." },
+        { type: "p", text: "Nu folosim cookie-uri de rețele sociale pentru profilare în afara celor de mai sus. Pentru analiză folosim Google Analytics 4, care pornește doar dacă accepți cookie-urile de analiză. Datele despre vizite se păstrează 14 luni." },
       ],
     },
     {
@@ -242,7 +247,7 @@ export const cookiePolicy: LegalDoc = {
             "Poți schimba sau retrage oricând alegerea din linkul „Setări cookie-uri” din subsolul fiecărei pagini. Retragerea e la fel de ușoară ca acordul.",
           ],
         },
-        { type: "p", text: "Dacă accepți cookie-urile de marketing, Meta Pixel (Meta Platforms Ireland Ltd.) măsoară vizitele pe site și trimiterea unui formular, ca să putem evalua eficiența reclamelor. Nu trimitem către Meta numele, e-mailul sau telefonul tău din formulare. Detalii despre prelucrările Meta: https://www.facebook.com/privacy/policy/. Datele pot fi transferate în SUA pe baza EU-US Data Privacy Framework." },
+        { type: "p", text: "Dacă accepți cookie-urile de marketing, Meta Pixel (Meta Platforms Ireland Ltd.) măsoară vizitele pe site, trimiterea unui formular și click-urile pe telefon, e-mail sau WhatsApp, ca să putem evalua eficiența reclamelor. Nu trimitem către Meta numele, e-mailul sau telefonul tău din formulare. Detalii despre prelucrările Meta: https://www.facebook.com/privacy/policy/. Datele pot fi transferate în SUA pe baza EU-US Data Privacy Framework." },
       ],
     },
     {

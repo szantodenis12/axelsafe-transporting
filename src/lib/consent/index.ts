@@ -8,7 +8,7 @@
 
 export const CONSENT_KEY = "axel_consent";
 /** Bump to re-ask everybody (new cookie category, new vendor, new purpose). The inline bootstrap reads the same value. */
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2;
 /** A choice is kept for 6 months, then the banner asks again. */
 export const CONSENT_MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
 export const CONSENT_CHANGE_EVENT = "axel:consent-change";
