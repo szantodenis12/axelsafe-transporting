@@ -83,8 +83,14 @@ function detailLines(lead: MailLead): [string, string | undefined][] {
   ];
 }
 
+/** Quick quote and callback forms collect no e-mail: a reply cannot reach the customer. */
+const phoneOnly = (lead: MailLead) => !lead.email;
+
 function renderText(lead: MailLead, crmLine: string) {
   const lines: string[] = [
+    ...(phoneOnly(lead)
+      ? [`Clientul a lăsat doar telefonul: ${lead.phone ?? "necompletat"}`, "Sunați-l: un Reply la acest e-mail NU ajunge la el.", ""]
+      : []),
     `${typeLine(lead)}: ${shortSummary(lead)}`,
     crmLine,
     "",
@@ -118,7 +124,8 @@ export async function sendLeadEmail(lead: MailLead, opts: { adminUrl?: string } 
   if (!apiKey || !to) return false;
 
   const from = process.env.LEADS_NOTIFY_FROM?.trim() || `AXEL SAFE Website <no-reply@${companyData.domain.value}>`;
-  const subject = `[Site] ${typeLine(lead)}: ${leadTitle(lead)} · ${shortSummary(lead)}`.slice(0, 200);
+  const recipients = to.split(",").map((s) => s.trim()).filter(Boolean);
+  const subject = `[Site] ${typeLine(lead)}${phoneOnly(lead) ? " (doar telefon)" : ""}: ${leadTitle(lead)} · ${shortSummary(lead)}`.slice(0, 200);
   const crmLine = opts.adminUrl ? `Deschide în CRM: ${opts.adminUrl}` : NOT_SAVED_LINE;
 
   const controller = new AbortController();
@@ -129,8 +136,9 @@ export async function sendLeadEmail(lead: MailLead, opts: { adminUrl?: string } 
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from,
-        to: to.split(",").map((s) => s.trim()).filter(Boolean),
-        ...(lead.email ? { reply_to: lead.email } : {}),
+        to: recipients,
+        // Reply goes to the customer; with no customer e-mail, back to the office instead of the dead no-reply address.
+        reply_to: lead.email || recipients[0],
         subject,
         text: renderText(lead, crmLine),
         headers: { "X-Entity-Ref-ID": lead.requestId },
